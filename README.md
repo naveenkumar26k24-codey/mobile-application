@@ -1,9 +1,9 @@
-# <App Name>
+# SignalSync
 
 > **Chest No:** `<Chest Number>`  
 > **Platform:** Android (Flutter)  
-> **Latest Release:** `v1.0.0` — `apk/<AppName>.apk`  
-> **Status:** `<Completed / Prototype / In Progress>`
+> **Latest Release:** `v1.0.0` — `apk/SignalSync.apk`
+> **Status:** `Prototype`
 
 ---
 

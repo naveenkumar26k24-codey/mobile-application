@@ -1,6 +1,33 @@
-# Source-Code/
+# SignalSync
 
-The Flutter application lives here. All `flutter` commands run from this folder.
+A frontend-only Flutter Android dashboard for monitoring connected devices and signal health.
+It uses Material 3, responsive phone/tablet layouts, and light/dark/system themes.
+The app does not include authentication, backend services, database storage, or network integrations.
+
+## Source structure
+
+```text
+lib/
+├── app.dart
+├── data/
+├── models/
+├── routes/
+├── screens/
+├── theme/
+└── widgets/
+```
+
+| Folder / file | Purpose |
+|---|---|
+| `app.dart` | Creates the Material app and applies the theme. |
+| `screens/` | Full pages and the responsive app shell that coordinates navigation. |
+| `widgets/` | Reusable UI pieces shared across screens, such as device rows, metric cards, and charts. |
+| `models/` | Typed Dart data structures for devices and analytics metrics. |
+| `routes/` | Central route names and navigation destination metadata used by the app shell. |
+| `theme/` | Material 3 color schemes and shared light/dark theme configuration. |
+| `data/` | Local dummy devices, metrics, and chart values used to populate the frontend. Replace this source with a repository/API later if needed; no backend is currently connected. |
+
+Screens consume models and dummy data, then compose reusable widgets. This keeps UI layout, data shape, navigation configuration, and styling in separate places.
 
 ```powershell
 cd Source-Code
