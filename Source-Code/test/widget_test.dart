@@ -110,7 +110,7 @@ void main() {
     await tester.tap(find.text('Reports'));
     await tester.pumpAndSettle();
     expect(
-      find.text('View the traffic signal issues you have reported.'),
+      find.text('Search and review the traffic signal issues you have reported.'),
       findsOneWidget,
     );
 
@@ -125,6 +125,43 @@ void main() {
     await tester.tap(find.text('Profile'));
     await tester.pumpAndSettle();
     expect(find.text('My profile'), findsOneWidget);
+  });
+
+  testWidgets('My reports supports search and fault-category filters', (tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(home: CitizenDashboardScreen()),
+    );
+    await tester.tap(find.text('Reports'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('SS-2041'), findsOneWidget);
+    expect(find.text('Oak Street & 5th Avenue'), findsOneWidget);
+    expect(find.text('Signal light not working'), findsNWidgets(2));
+    expect(find.text('In progress'), findsOneWidget);
+    expect(find.byIcon(Icons.calendar_today_outlined), findsNWidgets(3));
+    expect(find.byKey(const ValueKey('report-photo-SS-2041')), findsOneWidget);
+
+    await tester.enterText(
+      find.byKey(const ValueKey('my-reports-search')),
+      'riverside',
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('SS-2038'), findsOneWidget);
+    expect(find.text('SS-2041'), findsNothing);
+
+    await tester.enterText(find.byKey(const ValueKey('my-reports-search')), '');
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.byKey(const ValueKey('report-filter-Signal stuck on red')),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('SS-2038'), findsOneWidget);
+    expect(find.text('SS-2041'), findsNothing);
+
+    await tester.tap(find.byKey(const ValueKey('report-filter-all')));
+    await tester.pumpAndSettle();
+    expect(find.text('SS-2041'), findsOneWidget);
+    expect(find.text('SS-2019'), findsOneWidget);
   });
 
   testWidgets('Traffic signal report validates required details', (tester) async {

@@ -385,7 +385,7 @@ class _StatisticCard extends StatelessWidget {
   }
 }
 
-class _MyReportsTab extends StatelessWidget {
+class _MyReportsTab extends StatefulWidget {
   const _MyReportsTab({
     required this.reports,
     required this.onReport,
@@ -397,40 +397,314 @@ class _MyReportsTab extends StatelessWidget {
   final VoidCallback onTrack;
 
   @override
+  State<_MyReportsTab> createState() => _MyReportsTabState();
+}
+
+class _MyReportsTabState extends State<_MyReportsTab> {
+  final _searchController = TextEditingController();
+  String _searchQuery = '';
+  String? _selectedIssue;
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final issues = widget.reports.map((report) => report.issue).toSet().toList()
+      ..sort();
+    final query = _searchQuery.trim().toLowerCase();
+    final filteredReports = widget.reports.where((report) {
+      final matchesIssue =
+          _selectedIssue == null || report.issue == _selectedIssue;
+      final searchableText =
+          '${report.id} ${report.junctionName} ${report.issue} ${report.signalId}'
+              .toLowerCase();
+      return matchesIssue && searchableText.contains(query);
+    }).toList();
+
     return ListView(
       padding: AppSpacing.pageInsets,
       children: [
         Text('My reports', style: Theme.of(context).textTheme.headlineSmall),
         const SizedBox(height: AppSpacing.small),
         Text(
-          'View the traffic signal issues you have reported.',
+          'Search and review the traffic signal issues you have reported.',
           style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                 color: Theme.of(context).colorScheme.onSurfaceVariant,
               ),
         ),
         const SizedBox(height: AppSpacing.large),
+        TextField(
+          key: const ValueKey('my-reports-search'),
+          controller: _searchController,
+          onChanged: (value) => setState(() => _searchQuery = value),
+          textInputAction: TextInputAction.search,
+          decoration: InputDecoration(
+            hintText: 'Search ID, junction, or fault',
+            prefixIcon: const Icon(Icons.search_rounded),
+            suffixIcon: _searchQuery.isEmpty
+                ? null
+                : IconButton(
+                    tooltip: 'Clear search',
+                    onPressed: () {
+                      _searchController.clear();
+                      setState(() => _searchQuery = '');
+                    },
+                    icon: const Icon(Icons.close_rounded),
+                  ),
+          ),
+        ),
+        const SizedBox(height: AppSpacing.medium),
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(
+            children: [
+              ChoiceChip(
+                key: const ValueKey('report-filter-all'),
+                label: const Text('All faults'),
+                selected: _selectedIssue == null,
+                onSelected: (_) => setState(() => _selectedIssue = null),
+              ),
+              for (final issue in issues) ...[
+                const SizedBox(width: AppSpacing.small),
+                ChoiceChip(
+                  key: ValueKey('report-filter-$issue'),
+                  label: Text(issue),
+                  selected: _selectedIssue == issue,
+                  onSelected: (_) => setState(() => _selectedIssue = issue),
+                ),
+              ],
+            ],
+          ),
+        ),
+        const SizedBox(height: AppSpacing.large),
         FilledButton.icon(
-          onPressed: onReport,
+          onPressed: widget.onReport,
           icon: const Icon(Icons.add_location_alt_outlined),
           label: const Text('Report a traffic signal'),
         ),
         const SizedBox(height: AppSpacing.large),
-        if (reports.isEmpty)
+        if (widget.reports.isEmpty)
           const _EmptyState(
             icon: Icons.assignment_outlined,
             title: 'No reports yet',
             message: 'Start by reporting a traffic signal issue in your area.',
           )
+        else if (filteredReports.isEmpty)
+          const _EmptyState(
+            icon: Icons.search_off_rounded,
+            title: 'No matching reports',
+            message: 'Try another search or choose a different fault type.',
+          )
         else
-          ...reports.map(
+          ...filteredReports.map(
             (report) => Padding(
               padding: const EdgeInsets.only(bottom: AppSpacing.medium),
-              child: _ReportCard(report: report, onTap: onTrack),
+              child: _MyReportCard(report: report, onTap: widget.onTrack),
             ),
           ),
       ],
     );
+  }
+}
+
+class _MyReportCard extends StatelessWidget {
+  const _MyReportCard({
+    required this.report,
+    required this.onTap,
+  });
+
+  final CitizenReport report;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+
+    return Card(
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.medium),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _ReportPhotoThumbnail(report: report),
+              const SizedBox(width: AppSpacing.medium),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            report.id,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: Theme.of(context).textTheme.titleSmall,
+                          ),
+                        ),
+                        const SizedBox(width: AppSpacing.xSmall),
+                        _ReportStatusChip(status: report.status),
+                      ],
+                    ),
+                    const SizedBox(height: AppSpacing.xSmall),
+                    Text(
+                      report.junctionName,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                            fontWeight: FontWeight.w600,
+                          ),
+                    ),
+                    Text(
+                      report.issue,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                            color: colors.onSurfaceVariant,
+                          ),
+                    ),
+                    const SizedBox(height: AppSpacing.xSmall),
+                    Row(
+                      children: [
+                        Icon(
+                          Icons.calendar_today_outlined,
+                          size: 14,
+                          color: colors.onSurfaceVariant,
+                        ),
+                        const SizedBox(width: AppSpacing.xSmall),
+                        Text(
+                          MaterialLocalizations.of(context)
+                              .formatMediumDate(report.reportedAt),
+                          style:
+                              Theme.of(context).textTheme.labelSmall?.copyWith(
+                                    color: colors.onSurfaceVariant,
+                                  ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ReportPhotoThumbnail extends StatelessWidget {
+  const _ReportPhotoThumbnail({required this.report});
+
+  final CitizenReport report;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+
+    return Semantics(
+      key: ValueKey('report-photo-${report.id}'),
+      image: true,
+      label: report.photoName == null
+          ? 'No photo attached'
+          : 'Demo traffic-signal photo thumbnail for ${report.junctionName}',
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(AppTheme.buttonRadius),
+        child: SizedBox(
+          width: 72,
+          height: 72,
+          child: report.photoName == null
+              ? ColoredBox(
+                  color: colors.surfaceContainerHighest,
+                  child: Icon(
+                    Icons.add_a_photo_outlined,
+                    color: colors.onSurfaceVariant,
+                  ),
+                )
+              : Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    CustomPaint(
+                      painter: _ReportThumbnailPainter(colors: colors),
+                    ),
+                    Icon(
+                      Icons.traffic_rounded,
+                      size: 32,
+                      color: colors.onPrimaryContainer,
+                    ),
+                    Positioned(
+                      right: 4,
+                      bottom: 4,
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: colors.surface.withValues(alpha: 0.9),
+                          borderRadius: BorderRadius.circular(4),
+                        ),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 4,
+                            vertical: 2,
+                          ),
+                          child: Text(
+                            'DEMO',
+                            style:
+                                Theme.of(context).textTheme.labelSmall?.copyWith(
+                                      fontSize: 8,
+                                      fontWeight: FontWeight.w800,
+                                    ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ReportThumbnailPainter extends CustomPainter {
+  const _ReportThumbnailPainter({required this.colors});
+
+  final ColorScheme colors;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.drawRect(
+      Offset.zero & size,
+      Paint()..color = colors.primaryContainer,
+    );
+    canvas.drawRect(
+      Rect.fromLTWH(0, size.height * 0.62, size.width, size.height * 0.38),
+      Paint()..color = colors.secondary,
+    );
+    final roadPaint = Paint()
+      ..color = colors.onSurface.withValues(alpha: 0.72)
+      ..strokeWidth = 3
+      ..strokeCap = StrokeCap.round;
+    canvas
+      ..drawLine(
+        Offset(size.width * 0.12, size.height * 0.8),
+        Offset(size.width * 0.38, size.height * 0.8),
+        roadPaint,
+      )
+      ..drawLine(
+        Offset(size.width * 0.64, size.height * 0.8),
+        Offset(size.width * 0.88, size.height * 0.8),
+        roadPaint,
+      );
+  }
+
+  @override
+  bool shouldRepaint(covariant _ReportThumbnailPainter oldDelegate) {
+    return oldDelegate.colors != colors;
   }
 }
 
