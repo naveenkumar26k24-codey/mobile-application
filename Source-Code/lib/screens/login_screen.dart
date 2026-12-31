@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../models/user_role.dart';
+import '../routes/app_routes.dart';
 import '../theme/app_spacing.dart';
 import '../widgets/signal_sync_logo.dart';
 
@@ -18,6 +19,7 @@ class _LoginScreenState extends State<LoginScreen> {
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   bool _obscurePassword = true;
+  bool _isSubmitting = false;
 
   @override
   void dispose() {
@@ -26,12 +28,98 @@ class _LoginScreenState extends State<LoginScreen> {
     super.dispose();
   }
 
-  void _showPreviewMessage() {
+  String? _validateEmail(String? value) {
+    if (value == null || value.trim().isEmpty) {
+      return 'Enter your email address.';
+    }
+    final emailPattern = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
+    if (!emailPattern.hasMatch(value.trim())) {
+      return 'Enter a valid email address.';
+    }
+    return null;
+  }
+
+  Future<void> _signIn() async {
+    if (!(_formKey.currentState?.validate() ?? false)) return;
+
+    setState(() => _isSubmitting = true);
+    await Future<void>.delayed(const Duration(milliseconds: 650));
+    if (!mounted) return;
+
+    setState(() => _isSubmitting = false);
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Sign-in is a UI preview. No account service is connected.'),
+      SnackBar(
+        content: const Text(
+          'Demo sign-in successful. No account service was contacted.',
+        ),
+        action: SnackBarAction(
+          label: 'Continue',
+          onPressed: () {
+            Navigator.of(context).pushReplacementNamed(AppRoutes.home);
+          },
+        ),
       ),
     );
+  }
+
+  Future<void> _showPasswordReset() async {
+    final resetController = TextEditingController(text: _emailController.text);
+    final resetFormKey = GlobalKey<FormState>();
+    final requested = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) {
+        return AlertDialog(
+          icon: const Icon(Icons.lock_reset_outlined),
+          title: const Text('Reset your password'),
+          content: Form(
+            key: resetFormKey,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text('Enter your email to preview the reset flow.'),
+                const SizedBox(height: AppSpacing.large),
+                TextFormField(
+                  controller: resetController,
+                  autofocus: true,
+                  keyboardType: TextInputType.emailAddress,
+                  decoration: const InputDecoration(
+                    labelText: 'Email address',
+                    prefixIcon: Icon(Icons.email_outlined),
+                  ),
+                  validator: _validateEmail,
+                ),
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext, false),
+              child: const Text('Cancel'),
+            ),
+            FilledButton(
+              onPressed: () {
+                if (resetFormKey.currentState?.validate() ?? false) {
+                  Navigator.pop(dialogContext, true);
+                }
+              },
+              child: const Text('Preview reset'),
+            ),
+          ],
+        );
+      },
+    );
+    resetController.dispose();
+
+    if (requested == true && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Password reset is a demo interaction. No email was sent.',
+          ),
+        ),
+      );
+    }
   }
 
   @override
@@ -53,7 +141,7 @@ class _LoginScreenState extends State<LoginScreen> {
             child: ListView(
               padding: AppSpacing.pageInsets,
               children: [
-                const Center(child: SignalSyncLogo(size: 68)),
+                const Center(child: SignalSyncLogo(size: 64)),
                 const SizedBox(height: AppSpacing.xLarge),
                 Text(
                   widget.role.loginTitle,
@@ -62,84 +150,125 @@ class _LoginScreenState extends State<LoginScreen> {
                 ),
                 const SizedBox(height: AppSpacing.small),
                 Text(
-                  widget.role.description,
+                  'Sign in to continue as ${widget.role.label.toLowerCase()}.',
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                         color: colors.onSurfaceVariant,
                       ),
                   textAlign: TextAlign.center,
                 ),
-                const SizedBox(height: AppSpacing.xxLarge),
-                Form(
-                  key: _formKey,
-                  child: Column(
-                    children: [
-                      TextFormField(
-                        controller: _emailController,
-                        keyboardType: TextInputType.emailAddress,
-                        textInputAction: TextInputAction.next,
-                        decoration: const InputDecoration(
-                          labelText: 'Email address',
-                          prefixIcon: Icon(Icons.email_outlined),
-                        ),
-                        validator: (value) {
-                          if (value == null || value.trim().isEmpty) {
-                            return 'Enter your email address.';
-                          }
-                          if (!value.contains('@')) {
-                            return 'Enter a valid email address.';
-                          }
-                          return null;
-                        },
-                      ),
-                      const SizedBox(height: AppSpacing.large),
-                      TextFormField(
-                        controller: _passwordController,
-                        obscureText: _obscurePassword,
-                        textInputAction: TextInputAction.done,
-                        decoration: InputDecoration(
-                          labelText: 'Password',
-                          prefixIcon: const Icon(Icons.lock_outline),
-                          suffixIcon: IconButton(
-                            tooltip: _obscurePassword ? 'Show password' : 'Hide password',
-                            onPressed: () {
-                              setState(() => _obscurePassword = !_obscurePassword);
+                const SizedBox(height: AppSpacing.xLarge),
+                Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(AppSpacing.xLarge),
+                    child: Form(
+                      key: _formKey,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Text(
+                            'Account details',
+                            style: Theme.of(context).textTheme.titleMedium,
+                          ),
+                          const SizedBox(height: AppSpacing.large),
+                          TextFormField(
+                            controller: _emailController,
+                            enabled: !_isSubmitting,
+                            keyboardType: TextInputType.emailAddress,
+                            textInputAction: TextInputAction.next,
+                            autofillHints: const [AutofillHints.username],
+                            decoration: const InputDecoration(
+                              labelText: 'Email address',
+                              hintText: 'you@example.com',
+                              prefixIcon: Icon(Icons.email_outlined),
+                            ),
+                            validator: _validateEmail,
+                          ),
+                          const SizedBox(height: AppSpacing.medium),
+                          TextFormField(
+                            controller: _passwordController,
+                            enabled: !_isSubmitting,
+                            obscureText: _obscurePassword,
+                            textInputAction: TextInputAction.done,
+                            autofillHints: const [AutofillHints.password],
+                            onFieldSubmitted: (_) => _signIn(),
+                            decoration: InputDecoration(
+                              labelText: 'Password',
+                              prefixIcon: const Icon(Icons.lock_outline),
+                              suffixIcon: IconButton(
+                                tooltip: _obscurePassword
+                                    ? 'Show password'
+                                    : 'Hide password',
+                                onPressed: _isSubmitting
+                                    ? null
+                                    : () {
+                                        setState(
+                                          () => _obscurePassword =
+                                              !_obscurePassword,
+                                        );
+                                      },
+                                icon: Icon(
+                                  _obscurePassword
+                                      ? Icons.visibility_outlined
+                                      : Icons.visibility_off_outlined,
+                                ),
+                              ),
+                            ),
+                            validator: (value) {
+                              if (value == null || value.isEmpty) {
+                                return 'Enter your password.';
+                              }
+                              if (value.length < 8) {
+                                return 'Use at least 8 characters.';
+                              }
+                              return null;
                             },
-                            icon: Icon(
-                              _obscurePassword
-                                  ? Icons.visibility_outlined
-                                  : Icons.visibility_off_outlined,
+                          ),
+                          Align(
+                            alignment: Alignment.centerRight,
+                            child: TextButton(
+                              onPressed: _isSubmitting ? null : _showPasswordReset,
+                              child: const Text('Forgot password?'),
                             ),
                           ),
-                        ),
-                        validator: (value) {
-                          if (value == null || value.isEmpty) {
-                            return 'Enter your password.';
-                          }
-                          return null;
-                        },
+                          const SizedBox(height: AppSpacing.small),
+                          FilledButton(
+                            onPressed: _isSubmitting ? null : _signIn,
+                            child: _isSubmitting
+                                ? const SizedBox(
+                                    width: 20,
+                                    height: 20,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                    ),
+                                  )
+                                : const Text('Sign in'),
+                          ),
+                          const SizedBox(height: AppSpacing.small),
+                          TextButton(
+                            onPressed: _isSubmitting
+                                ? null
+                                : () => Navigator.of(context).pop(),
+                            child: const Text('Change role'),
+                          ),
+                          if (widget.role == UserRole.citizen) ...[
+                            const SizedBox(height: AppSpacing.small),
+                            OutlinedButton.icon(
+                              onPressed: _isSubmitting
+                                  ? null
+                                  : () => Navigator.of(context)
+                                      .pushNamed(AppRoutes.citizenRegistration),
+                              icon: const Icon(Icons.person_add_alt_1_outlined),
+                              label: const Text('Create a citizen account'),
+                            ),
+                          ],
+                        ],
                       ),
-                      const SizedBox(height: AppSpacing.xLarge),
-                      SizedBox(
-                        width: double.infinity,
-                        child: FilledButton(
-                          onPressed: () {
-                            if (_formKey.currentState!.validate()) {
-                              _showPreviewMessage();
-                            }
-                          },
-                          child: const Text('Sign in'),
-                        ),
-                      ),
-                      TextButton(
-                        onPressed: () => Navigator.of(context).pop(),
-                        child: const Text('Change role'),
-                      ),
-                    ],
+                    ),
                   ),
                 ),
                 const SizedBox(height: AppSpacing.large),
                 Text(
-                  'This ${widget.role.label.toLowerCase()} sign-in preview does not connect to an account service.',
+                  'This sign-in screen is a frontend demo. No credentials are sent or stored.',
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
                         color: colors.onSurfaceVariant,
                       ),

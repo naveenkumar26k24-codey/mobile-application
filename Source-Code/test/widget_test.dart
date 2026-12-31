@@ -5,6 +5,8 @@ import 'package:signalsync/app.dart';
 import 'package:signalsync/models/user_role.dart';
 import 'package:signalsync/routes/app_routes.dart';
 import 'package:signalsync/screens/app_shell.dart';
+import 'package:signalsync/screens/login_screen.dart';
+import 'package:signalsync/screens/registration_screen.dart';
 import 'package:signalsync/theme/app_theme.dart';
 
 void main() {
@@ -25,6 +27,137 @@ void main() {
       AppRoutes.loginRouteFor(UserRole.maintenanceTeam),
       AppRoutes.maintenanceLogin,
     );
+  });
+
+  testWidgets('Login validates required fields and supports password reveal', (tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(home: LoginScreen(role: UserRole.citizen)),
+    );
+    await tester.ensureVisible(find.text('Sign in'));
+    await tester.tap(find.text('Sign in'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Enter your email address.'), findsOneWidget);
+    expect(find.text('Enter your password.'), findsOneWidget);
+
+    await tester.ensureVisible(find.byTooltip('Show password'));
+    await tester.tap(find.byTooltip('Show password'));
+    await tester.pump();
+    expect(
+      tester.widget<TextFormField>(find.byType(TextFormField).last).obscureText,
+      isFalse,
+    );
+  });
+
+  testWidgets('Forgot password displays a frontend-only reset confirmation', (tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(home: LoginScreen(role: UserRole.citizen)),
+    );
+    await tester.ensureVisible(find.text('Forgot password?'));
+    await tester.tap(find.text('Forgot password?'));
+    await tester.pumpAndSettle();
+
+    final resetEmailField = find.descendant(
+      of: find.byType(AlertDialog),
+      matching: find.byType(TextFormField),
+    );
+    await tester.enterText(resetEmailField, 'citizen@example.com');
+    await tester.tap(find.text('Preview reset'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Password reset is a demo interaction. No email was sent.'), findsOneWidget);
+  });
+
+  testWidgets('Valid credentials trigger only a simulated sign-in', (tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(home: LoginScreen(role: UserRole.citizen)),
+    );
+    await tester.enterText(find.byType(TextFormField).first, 'citizen@example.com');
+    await tester.enterText(find.byType(TextFormField).last, 'safeSignal123');
+    await tester.ensureVisible(find.text('Sign in'));
+    await tester.tap(find.text('Sign in'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 650));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text('Demo sign-in successful. No account service was contacted.'),
+      findsOneWidget,
+    );
+    expect(find.text('Continue'), findsOneWidget);
+  });
+
+  testWidgets('Citizen registration validates required fields', (tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(home: RegistrationScreen()),
+    );
+    await tester.ensureVisible(find.text('Create account'));
+    await tester.tap(find.text('Create account'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Enter your name.'), findsOneWidget);
+    expect(find.text('Enter your email address.'), findsOneWidget);
+    expect(find.text('Enter your phone number.'), findsOneWidget);
+    expect(find.text('Enter a password.'), findsOneWidget);
+    expect(find.text('Confirm your password.'), findsOneWidget);
+  });
+
+  testWidgets('Citizen registration validates formats and matching passwords', (tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(home: RegistrationScreen()),
+    );
+    final fields = find.byType(TextFormField);
+    await tester.enterText(fields.at(0), 'Taylor Citizen');
+    await tester.enterText(fields.at(1), 'invalid-email');
+    await tester.enterText(fields.at(2), '123');
+    await tester.enterText(fields.at(3), 'safeSignal123');
+    await tester.enterText(fields.at(4), 'differentPass123');
+    await tester.ensureVisible(find.text('Create account'));
+    await tester.tap(find.text('Create account'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Enter a valid email address.'), findsOneWidget);
+    expect(find.text('Enter a phone number with 7 to 15 digits.'), findsOneWidget);
+    expect(find.text('Passwords do not match.'), findsOneWidget);
+  });
+
+  testWidgets('Valid citizen registration displays demo success dialog', (tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(home: RegistrationScreen()),
+    );
+    final fields = find.byType(TextFormField);
+    await tester.enterText(fields.at(0), 'Taylor Citizen');
+    await tester.enterText(fields.at(1), 'taylor@example.com');
+    await tester.enterText(fields.at(2), '+1 (555) 123-4567');
+    await tester.enterText(fields.at(3), 'safeSignal123');
+    await tester.enterText(fields.at(4), 'safeSignal123');
+    await tester.ensureVisible(find.text('Create account'));
+    await tester.tap(find.text('Create account'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Registration preview complete'), findsOneWidget);
+    expect(
+      find.text(
+        'Your details passed validation. No account was created and no authentication service was contacted.',
+      ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('Citizen login links to registration screen', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: const LoginScreen(role: UserRole.citizen),
+        routes: {
+          AppRoutes.citizenRegistration: (_) => const RegistrationScreen(),
+        },
+      ),
+    );
+    await tester.ensureVisible(find.text('Create a citizen account'));
+    await tester.tap(find.text('Create a citizen account'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Create your citizen account'), findsOneWidget);
   });
 
   testWidgets(
