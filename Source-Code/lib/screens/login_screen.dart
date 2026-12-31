@@ -55,7 +55,11 @@ class _LoginScreenState extends State<LoginScreen> {
         action: SnackBarAction(
           label: 'Continue',
           onPressed: () {
-            Navigator.of(context).pushReplacementNamed(AppRoutes.home);
+            Navigator.of(context).pushReplacementNamed(
+              widget.role == UserRole.citizen
+                  ? AppRoutes.citizenDashboard
+                  : AppRoutes.home,
+            );
           },
         ),
       ),

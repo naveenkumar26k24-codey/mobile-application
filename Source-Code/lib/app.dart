@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'models/user_role.dart';
 import 'routes/app_routes.dart';
 import 'screens/app_shell.dart';
+import 'screens/citizen_dashboard_screen.dart';
 import 'screens/login_screen.dart';
 import 'screens/onboarding_screen.dart';
 import 'screens/registration_screen.dart';
@@ -29,6 +30,7 @@ class SignalSyncApp extends StatelessWidget {
         AppRoutes.roles: (_) => const RoleSelectionScreen(),
         AppRoutes.citizenLogin: (_) => const LoginScreen(role: UserRole.citizen),
         AppRoutes.citizenRegistration: (_) => const RegistrationScreen(),
+        AppRoutes.citizenDashboard: (_) => const CitizenDashboardScreen(),
         AppRoutes.authorityLogin: (_) => const LoginScreen(role: UserRole.trafficAuthority),
         AppRoutes.maintenanceLogin: (_) => const LoginScreen(role: UserRole.maintenanceTeam),
         AppRoutes.home: (_) => const SignalSyncShell(),

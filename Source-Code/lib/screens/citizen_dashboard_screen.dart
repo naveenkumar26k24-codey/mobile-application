@@ -1,0 +1,1124 @@
+import 'package:flutter/material.dart';
+
+import '../data/citizen_dummy_data.dart';
+import '../models/citizen_report.dart';
+import '../theme/app_spacing.dart';
+import '../theme/app_theme.dart';
+
+class CitizenDashboardScreen extends StatefulWidget {
+  const CitizenDashboardScreen({super.key});
+
+  @override
+  State<CitizenDashboardScreen> createState() => _CitizenDashboardScreenState();
+}
+
+class _CitizenDashboardScreenState extends State<CitizenDashboardScreen> {
+  int _selectedIndex = 0;
+  late final List<CitizenReport> _reports = List.of(CitizenDummyData.reports);
+  final List<_CitizenNotification> _notifications = [
+    const _CitizenNotification(
+      title: 'Repair work is underway',
+      message: 'A team is working on your Oak Street report.',
+      time: '2 hours ago',
+    ),
+    const _CitizenNotification(
+      title: 'Your report was reviewed',
+      message: 'A maintenance team has been assigned to your report.',
+      time: 'Yesterday',
+    ),
+    const _CitizenNotification(
+      title: 'Signal issue resolved',
+      message: 'The issue at Pine Street & Market Road is fixed.',
+      time: '3 days ago',
+      isRead: true,
+    ),
+  ];
+
+  int get _unreadCount =>
+      _notifications.where((notification) => !notification.isRead).length;
+
+  Future<void> _startReport() async {
+    final report = await showDialog<CitizenReport>(
+      context: context,
+      builder: (_) => _NewReportDialog(
+        nextId: 'SS-DEMO-${_reports.length + 1}',
+      ),
+    );
+    if (report == null || !mounted) return;
+
+    setState(() => _reports.insert(0, report));
+    await showDialog<void>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        icon: const Icon(Icons.check_circle_outline),
+        title: const Text('Report added'),
+        content: Text(
+          '${report.id} is now in your demo reports. No report was sent to a service.',
+        ),
+        actions: [
+          FilledButton(
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            child: const Text('Done'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _openNotifications() => setState(() => _selectedIndex = 3);
+
+  void _markNotificationRead(int index) {
+    setState(() {
+      _notifications[index] =
+          _notifications[index].copyWith(isRead: true);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final pages = <Widget>[
+      _CitizenHomeTab(
+        reports: _reports,
+        unreadCount: _unreadCount,
+        onReport: _startReport,
+        onNotifications: _openNotifications,
+        onOpenReports: () => setState(() => _selectedIndex = 1),
+        onTrackReports: () => setState(() => _selectedIndex = 2),
+      ),
+      _MyReportsTab(
+        reports: _reports,
+        onReport: _startReport,
+        onTrack: () => setState(() => _selectedIndex = 2),
+      ),
+      _TrackReportsTab(reports: _reports),
+      _NotificationsTab(
+        notifications: _notifications,
+        onNotificationOpened: _markNotificationRead,
+      ),
+      const _CitizenProfileTab(),
+    ];
+
+    return Scaffold(
+      body: SafeArea(
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 880),
+            child: IndexedStack(index: _selectedIndex, children: pages),
+          ),
+        ),
+      ),
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: _selectedIndex,
+        onDestinationSelected: (index) {
+          setState(() => _selectedIndex = index);
+        },
+        destinations: const [
+          NavigationDestination(
+            icon: Icon(Icons.home_outlined),
+            selectedIcon: Icon(Icons.home_rounded),
+            label: 'Home',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.assignment_outlined),
+            selectedIcon: Icon(Icons.assignment_rounded),
+            label: 'Reports',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.location_searching_rounded),
+            selectedIcon: Icon(Icons.my_location_rounded),
+            label: 'Track',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.notifications_none_rounded),
+            selectedIcon: Icon(Icons.notifications_rounded),
+            label: 'Alerts',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.person_outline_rounded),
+            selectedIcon: Icon(Icons.person_rounded),
+            label: 'Profile',
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _CitizenHomeTab extends StatelessWidget {
+  const _CitizenHomeTab({
+    required this.reports,
+    required this.unreadCount,
+    required this.onReport,
+    required this.onNotifications,
+    required this.onOpenReports,
+    required this.onTrackReports,
+  });
+
+  final List<CitizenReport> reports;
+  final int unreadCount;
+  final VoidCallback onReport;
+  final VoidCallback onNotifications;
+  final VoidCallback onOpenReports;
+  final VoidCallback onTrackReports;
+
+  @override
+  Widget build(BuildContext context) {
+    final openReports = reports
+        .where((report) => report.status != CitizenReportStatus.resolved)
+        .length;
+
+    return ListView(
+      padding: AppSpacing.pageInsets,
+      children: [
+        Row(
+          children: [
+            CircleAvatar(
+              radius: 25,
+              backgroundColor: Theme.of(context).colorScheme.primaryContainer,
+              foregroundColor:
+                  Theme.of(context).colorScheme.onPrimaryContainer,
+              child: const Icon(Icons.person_outline_rounded),
+            ),
+            const SizedBox(width: AppSpacing.medium),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Welcome back,',
+                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
+                        ),
+                  ),
+                  Text(
+                    'Alex Morgan',
+                    style: Theme.of(context).textTheme.titleLarge,
+                  ),
+                ],
+              ),
+            ),
+            _NotificationButton(
+              count: unreadCount,
+              onPressed: onNotifications,
+            ),
+          ],
+        ),
+        const SizedBox(height: AppSpacing.xLarge),
+        Text(
+          'Let’s make our streets safer together.',
+          style: Theme.of(context).textTheme.bodyLarge,
+        ),
+        const SizedBox(height: AppSpacing.large),
+        _ReportSignalCard(onPressed: onReport),
+        const SizedBox(height: AppSpacing.xLarge),
+        Row(
+          children: [
+            Expanded(
+              child: _StatisticCard(
+                label: 'My reports',
+                value: '${reports.length}',
+                icon: Icons.assignment_outlined,
+                onTap: onOpenReports,
+              ),
+            ),
+            const SizedBox(width: AppSpacing.medium),
+            Expanded(
+              child: _StatisticCard(
+                label: 'Open reports',
+                value: '$openReports',
+                icon: Icons.route_outlined,
+                onTap: onTrackReports,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: AppSpacing.xLarge),
+        _SectionHeading(
+          title: 'Recent reports',
+          actionLabel: 'See all',
+          onAction: onOpenReports,
+        ),
+        const SizedBox(height: AppSpacing.medium),
+        if (reports.isEmpty)
+          const _EmptyState(
+            icon: Icons.assignment_outlined,
+            title: 'No reports yet',
+            message: 'Your submitted traffic signal reports will appear here.',
+          )
+        else
+          ...reports.take(2).map(
+                (report) => Padding(
+                  padding: const EdgeInsets.only(bottom: AppSpacing.small),
+                  child: _ReportCard(
+                    report: report,
+                    onTap: onTrackReports,
+                  ),
+                ),
+              ),
+      ],
+    );
+  }
+}
+
+class _ReportSignalCard extends StatelessWidget {
+  const _ReportSignalCard({required this.onPressed});
+
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(AppSpacing.xLarge),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [AppTheme.primary, AppTheme.secondary],
+        ),
+        borderRadius: BorderRadius.circular(AppTheme.radius),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            padding: const EdgeInsets.all(AppSpacing.medium),
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.14),
+              borderRadius: BorderRadius.circular(AppTheme.buttonRadius),
+            ),
+            child: const Icon(
+              Icons.add_road_rounded,
+              color: Colors.white,
+              size: 28,
+            ),
+          ),
+          const SizedBox(height: AppSpacing.large),
+          Text(
+            'See a signal problem?',
+            style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                  color: Colors.white,
+                ),
+          ),
+          const SizedBox(height: AppSpacing.xSmall),
+          Text(
+            'Help your community by reporting a faulty traffic signal.',
+            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                  color: Colors.white.withValues(alpha: 0.84),
+                ),
+          ),
+          const SizedBox(height: AppSpacing.large),
+          FilledButton.icon(
+            onPressed: onPressed,
+            style: FilledButton.styleFrom(
+              backgroundColor: Colors.white,
+              foregroundColor: AppTheme.primary,
+            ),
+            icon: const Icon(Icons.add_location_alt_outlined),
+            label: const Text('Report a traffic signal'),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _StatisticCard extends StatelessWidget {
+  const _StatisticCard({
+    required this.label,
+    required this.value,
+    required this.icon,
+    required this.onTap,
+  });
+
+  final String label;
+  final String value;
+  final IconData icon;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+
+    return Card(
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.large),
+          child: Row(
+            children: [
+              CircleAvatar(
+                backgroundColor: colors.secondaryContainer,
+                foregroundColor: colors.onSecondaryContainer,
+                child: Icon(icon),
+              ),
+              const SizedBox(width: AppSpacing.medium),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      value,
+                      style: Theme.of(context).textTheme.titleLarge,
+                    ),
+                    Text(
+                      label,
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                            color: colors.onSurfaceVariant,
+                          ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _MyReportsTab extends StatelessWidget {
+  const _MyReportsTab({
+    required this.reports,
+    required this.onReport,
+    required this.onTrack,
+  });
+
+  final List<CitizenReport> reports;
+  final VoidCallback onReport;
+  final VoidCallback onTrack;
+
+  @override
+  Widget build(BuildContext context) {
+    return ListView(
+      padding: AppSpacing.pageInsets,
+      children: [
+        Text('My reports', style: Theme.of(context).textTheme.headlineSmall),
+        const SizedBox(height: AppSpacing.small),
+        Text(
+          'View the traffic signal issues you have reported.',
+          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
+        ),
+        const SizedBox(height: AppSpacing.large),
+        FilledButton.icon(
+          onPressed: onReport,
+          icon: const Icon(Icons.add_location_alt_outlined),
+          label: const Text('Report a traffic signal'),
+        ),
+        const SizedBox(height: AppSpacing.large),
+        if (reports.isEmpty)
+          const _EmptyState(
+            icon: Icons.assignment_outlined,
+            title: 'No reports yet',
+            message: 'Start by reporting a traffic signal issue in your area.',
+          )
+        else
+          ...reports.map(
+            (report) => Padding(
+              padding: const EdgeInsets.only(bottom: AppSpacing.medium),
+              child: _ReportCard(report: report, onTap: onTrack),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+class _TrackReportsTab extends StatelessWidget {
+  const _TrackReportsTab({required this.reports});
+
+  final List<CitizenReport> reports;
+
+  @override
+  Widget build(BuildContext context) {
+    final activeReports = reports
+        .where((report) => report.status != CitizenReportStatus.resolved)
+        .toList();
+
+    return ListView(
+      padding: AppSpacing.pageInsets,
+      children: [
+        Text('Track reports', style: Theme.of(context).textTheme.headlineSmall),
+        const SizedBox(height: AppSpacing.small),
+        Text(
+          'Follow each report as it moves toward resolution.',
+          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
+        ),
+        const SizedBox(height: AppSpacing.xLarge),
+        if (activeReports.isEmpty)
+          const _EmptyState(
+            icon: Icons.location_searching_rounded,
+            title: 'Nothing to track',
+            message: 'New reports will show progress updates here.',
+          )
+        else
+          ...activeReports.map(
+            (report) => Padding(
+              padding: const EdgeInsets.only(bottom: AppSpacing.large),
+              child: _TrackingCard(report: report),
+            ),
+          ),
+        if (reports.any(
+          (report) => report.status == CitizenReportStatus.resolved,
+        )) ...[
+          const SizedBox(height: AppSpacing.small),
+          Text(
+            'Recently resolved',
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
+          const SizedBox(height: AppSpacing.medium),
+          ...reports
+              .where((report) => report.status == CitizenReportStatus.resolved)
+              .map(
+                (report) => Padding(
+                  padding: const EdgeInsets.only(bottom: AppSpacing.medium),
+                  child: _ReportCard(report: report),
+                ),
+              ),
+        ],
+      ],
+    );
+  }
+}
+
+class _TrackingCard extends StatelessWidget {
+  const _TrackingCard({required this.report});
+
+  final CitizenReport report;
+
+  static const _steps = [
+    'Report received',
+    'Reviewed by authorities',
+    'Maintenance team assigned',
+    'Signal issue resolved',
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final currentStep = report.status.progressIndex;
+
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpacing.large),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    report.id,
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                ),
+                _ReportStatusChip(status: report.status),
+              ],
+            ),
+            const SizedBox(height: AppSpacing.xSmall),
+            Text(report.issue, style: Theme.of(context).textTheme.bodyLarge),
+            Text(
+              report.location,
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: colors.onSurfaceVariant,
+                  ),
+            ),
+            const SizedBox(height: AppSpacing.large),
+            for (var index = 0; index < _steps.length; index++)
+              _ProgressStep(
+                label: _steps[index],
+                isComplete: index <= currentStep,
+                isLast: index == _steps.length - 1,
+              ),
+            const SizedBox(height: AppSpacing.small),
+            Text(
+              report.lastUpdated,
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: colors.onSurfaceVariant,
+                  ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _ProgressStep extends StatelessWidget {
+  const _ProgressStep({
+    required this.label,
+    required this.isComplete,
+    required this.isLast,
+  });
+
+  final String label;
+  final bool isComplete;
+  final bool isLast;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final color = isComplete ? colors.primary : colors.outlineVariant;
+
+    return IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          SizedBox(
+            width: 28,
+            child: Column(
+              children: [
+                Icon(
+                  isComplete
+                      ? Icons.check_circle_rounded
+                      : Icons.radio_button_unchecked_rounded,
+                  size: 18,
+                  color: color,
+                ),
+                if (!isLast)
+                  Expanded(
+                    child: Container(
+                      width: 2,
+                      color: isComplete ? colors.primary : colors.outlineVariant,
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          const SizedBox(width: AppSpacing.small),
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.only(bottom: AppSpacing.medium),
+              child: Text(
+                label,
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                      color: isComplete ? null : colors.onSurfaceVariant,
+                      fontWeight:
+                          isComplete ? FontWeight.w600 : FontWeight.normal,
+                    ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _NotificationsTab extends StatelessWidget {
+  const _NotificationsTab({
+    required this.notifications,
+    required this.onNotificationOpened,
+  });
+
+  final List<_CitizenNotification> notifications;
+  final ValueChanged<int> onNotificationOpened;
+
+  @override
+  Widget build(BuildContext context) {
+    return ListView(
+      padding: AppSpacing.pageInsets,
+      children: [
+        Text('Notifications', style: Theme.of(context).textTheme.headlineSmall),
+        const SizedBox(height: AppSpacing.small),
+        Text(
+          'Updates about the traffic signal reports you follow.',
+          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
+        ),
+        const SizedBox(height: AppSpacing.large),
+        ...List.generate(
+          notifications.length,
+          (index) => Padding(
+            padding: const EdgeInsets.only(bottom: AppSpacing.medium),
+            child: _NotificationCard(
+              notification: notifications[index],
+              onTap: () => onNotificationOpened(index),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _NotificationButton extends StatelessWidget {
+  const _NotificationButton({
+    required this.count,
+    required this.onPressed,
+  });
+
+  final int count;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return IconButton(
+      tooltip: 'Notifications',
+      onPressed: onPressed,
+      icon: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          const Icon(Icons.notifications_none_rounded),
+          if (count > 0)
+            Positioned(
+              top: -3,
+              right: -3,
+              child: Container(
+                width: 9,
+                height: 9,
+                decoration: BoxDecoration(
+                  color: Theme.of(context).colorScheme.error,
+                  shape: BoxShape.circle,
+                  border: Border.all(
+                    color: Theme.of(context).colorScheme.surface,
+                    width: 1.5,
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _NotificationCard extends StatelessWidget {
+  const _NotificationCard({
+    required this.notification,
+    required this.onTap,
+  });
+
+  final _CitizenNotification notification;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+
+    return Card(
+      color: notification.isRead ? colors.surface : colors.primaryContainer,
+      child: ListTile(
+        onTap: onTap,
+        leading: CircleAvatar(
+          backgroundColor: notification.isRead
+              ? colors.surfaceContainerHighest
+              : colors.primary,
+          foregroundColor: notification.isRead
+              ? colors.onSurfaceVariant
+              : colors.onPrimary,
+          child: const Icon(Icons.notifications_active_outlined),
+        ),
+        title: Text(notification.title),
+        subtitle: Padding(
+          padding: const EdgeInsets.only(top: AppSpacing.xSmall),
+          child: Text('${notification.message}\n${notification.time}'),
+        ),
+        isThreeLine: true,
+        trailing: notification.isRead
+            ? null
+            : Icon(Icons.circle, size: 10, color: colors.primary),
+      ),
+    );
+  }
+}
+
+class _CitizenProfileTab extends StatelessWidget {
+  const _CitizenProfileTab();
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+
+    return ListView(
+      padding: AppSpacing.pageInsets,
+      children: [
+        Text('My profile', style: Theme.of(context).textTheme.headlineSmall),
+        const SizedBox(height: AppSpacing.large),
+        Card(
+          child: Padding(
+            padding: const EdgeInsets.all(AppSpacing.xLarge),
+            child: Row(
+              children: [
+                CircleAvatar(
+                  radius: 32,
+                  backgroundColor: colors.primaryContainer,
+                  foregroundColor: colors.onPrimaryContainer,
+                  child: const Icon(Icons.person_rounded, size: 32),
+                ),
+                const SizedBox(width: AppSpacing.large),
+                const Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Alex Morgan',
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      SizedBox(height: AppSpacing.xSmall),
+                      Text('alex.morgan@example.com'),
+                    ],
+                  ),
+                ),
+                Icon(Icons.verified_user_outlined, color: colors.primary),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: AppSpacing.large),
+        Card(
+          child: Column(
+            children: const [
+              ListTile(
+                leading: Icon(Icons.badge_outlined),
+                title: Text('Account type'),
+                subtitle: Text('Citizen'),
+              ),
+              Divider(height: 1),
+              ListTile(
+                leading: Icon(Icons.assignment_outlined),
+                title: Text('Reports submitted'),
+                subtitle: Text('Available in My reports'),
+              ),
+              Divider(height: 1),
+              ListTile(
+                leading: Icon(Icons.privacy_tip_outlined),
+                title: Text('Privacy'),
+                subtitle: Text('Profile details are sample data only'),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _ReportCard extends StatelessWidget {
+  const _ReportCard({
+    required this.report,
+    this.onTap,
+  });
+
+  final CitizenReport report;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+
+    return Card(
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.large),
+          child: Row(
+            children: [
+              CircleAvatar(
+                backgroundColor: colors.secondaryContainer,
+                foregroundColor: colors.onSecondaryContainer,
+                child: const Icon(Icons.traffic_rounded),
+              ),
+              const SizedBox(width: AppSpacing.medium),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      report.issue,
+                      style: Theme.of(context).textTheme.titleMedium,
+                    ),
+                    const SizedBox(height: AppSpacing.xSmall),
+                    Text(
+                      report.location,
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                            color: colors.onSurfaceVariant,
+                          ),
+                    ),
+                    const SizedBox(height: AppSpacing.small),
+                    Text(
+                      '${report.id}  •  ${report.lastUpdated}',
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                            color: colors.onSurfaceVariant,
+                          ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: AppSpacing.small),
+              _ReportStatusChip(status: report.status),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ReportStatusChip extends StatelessWidget {
+  const _ReportStatusChip({required this.status});
+
+  final CitizenReportStatus status;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = switch (status) {
+      CitizenReportStatus.received => Theme.of(context).colorScheme.primary,
+      CitizenReportStatus.assigned => AppTheme.warningColor(context),
+      CitizenReportStatus.inProgress => Theme.of(context).colorScheme.secondary,
+      CitizenReportStatus.resolved => AppTheme.successColor(context),
+    };
+
+    return Container(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.small,
+        vertical: AppSpacing.xSmall,
+      ),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(99),
+      ),
+      child: Text(
+        status.label,
+        style: Theme.of(context).textTheme.labelSmall?.copyWith(
+              color: color,
+              fontWeight: FontWeight.w700,
+            ),
+      ),
+    );
+  }
+}
+
+class _SectionHeading extends StatelessWidget {
+  const _SectionHeading({
+    required this.title,
+    required this.actionLabel,
+    required this.onAction,
+  });
+
+  final String title;
+  final String actionLabel;
+  final VoidCallback onAction;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Expanded(
+          child: Text(
+            title,
+            style: Theme.of(context).textTheme.titleLarge,
+          ),
+        ),
+        TextButton(
+          onPressed: onAction,
+          child: Text(actionLabel),
+        ),
+      ],
+    );
+  }
+}
+
+class _EmptyState extends StatelessWidget {
+  const _EmptyState({
+    required this.icon,
+    required this.title,
+    required this.message,
+  });
+
+  final IconData icon;
+  final String title;
+  final String message;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpacing.xLarge),
+        child: Column(
+          children: [
+            Icon(icon, size: 36, color: colors.primary),
+            const SizedBox(height: AppSpacing.medium),
+            Text(title, style: Theme.of(context).textTheme.titleMedium),
+            const SizedBox(height: AppSpacing.xSmall),
+            Text(
+              message,
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    color: colors.onSurfaceVariant,
+                  ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _CitizenNotification {
+  const _CitizenNotification({
+    required this.title,
+    required this.message,
+    required this.time,
+    this.isRead = false,
+  });
+
+  final String title;
+  final String message;
+  final String time;
+  final bool isRead;
+
+  _CitizenNotification copyWith({bool? isRead}) {
+    return _CitizenNotification(
+      title: title,
+      message: message,
+      time: time,
+      isRead: isRead ?? this.isRead,
+    );
+  }
+}
+
+class _NewReportDialog extends StatefulWidget {
+  const _NewReportDialog({required this.nextId});
+
+  final String nextId;
+
+  @override
+  State<_NewReportDialog> createState() => _NewReportDialogState();
+}
+
+class _NewReportDialogState extends State<_NewReportDialog> {
+  final _formKey = GlobalKey<FormState>();
+  final _locationController = TextEditingController();
+  final _detailsController = TextEditingController();
+  String? _selectedIssue;
+
+  static const _issueTypes = [
+    'Signal light not working',
+    'Signal stuck on red',
+    'Signal timing issue',
+    'Damaged signal equipment',
+  ];
+
+  @override
+  void dispose() {
+    _locationController.dispose();
+    _detailsController.dispose();
+    super.dispose();
+  }
+
+  void _submit() {
+    if (!(_formKey.currentState?.validate() ?? false)) return;
+    final issue = _selectedIssue;
+    if (issue == null) return;
+
+    Navigator.of(context).pop(
+      CitizenReport(
+        id: widget.nextId,
+        location: _locationController.text.trim(),
+        issue: issue,
+        details: _detailsController.text.trim(),
+        status: CitizenReportStatus.received,
+        lastUpdated: 'Just now',
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      icon: const Icon(Icons.add_location_alt_outlined),
+      title: const Text('Report a traffic signal'),
+      content: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 460, maxHeight: 420),
+        child: SingleChildScrollView(
+          child: Form(
+            key: _formKey,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Text(
+                  'Add the location and issue details. This is a local demo form.',
+                ),
+                const SizedBox(height: AppSpacing.large),
+                TextFormField(
+                  key: const ValueKey('report-location'),
+                  controller: _locationController,
+                  autofocus: true,
+                  textCapitalization: TextCapitalization.words,
+                  textInputAction: TextInputAction.next,
+                  decoration: const InputDecoration(
+                    labelText: 'Intersection or location',
+                    prefixIcon: Icon(Icons.location_on_outlined),
+                  ),
+                  validator: (value) {
+                    if (value == null || value.trim().isEmpty) {
+                      return 'Enter the signal location.';
+                    }
+                    return null;
+                  },
+                ),
+                const SizedBox(height: AppSpacing.medium),
+                DropdownButtonFormField<String>(
+                  key: const ValueKey('report-issue-type'),
+                  value: _selectedIssue,
+                  decoration: const InputDecoration(
+                    labelText: 'Issue type',
+                    prefixIcon: Icon(Icons.warning_amber_outlined),
+                  ),
+                  items: _issueTypes
+                      .map(
+                        (issue) => DropdownMenuItem(
+                          value: issue,
+                          child: Text(issue),
+                        ),
+                      )
+                      .toList(),
+                  onChanged: (value) {
+                    setState(() => _selectedIssue = value);
+                  },
+                  validator: (value) {
+                    if (value == null) return 'Choose an issue type.';
+                    return null;
+                  },
+                ),
+                const SizedBox(height: AppSpacing.medium),
+                TextFormField(
+                  controller: _detailsController,
+                  minLines: 2,
+                  maxLines: 3,
+                  textCapitalization: TextCapitalization.sentences,
+                  decoration: const InputDecoration(
+                    labelText: 'Additional details (optional)',
+                    alignLabelWithHint: true,
+                    prefixIcon: Icon(Icons.notes_rounded),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Text('Cancel'),
+        ),
+        FilledButton(
+          onPressed: _submit,
+          child: const Text('Submit demo report'),
+        ),
+      ],
+    );
+  }
+}

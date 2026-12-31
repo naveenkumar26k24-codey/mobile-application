@@ -5,6 +5,7 @@ import 'package:signalsync/app.dart';
 import 'package:signalsync/models/user_role.dart';
 import 'package:signalsync/routes/app_routes.dart';
 import 'package:signalsync/screens/app_shell.dart';
+import 'package:signalsync/screens/citizen_dashboard_screen.dart';
 import 'package:signalsync/screens/login_screen.dart';
 import 'package:signalsync/screens/registration_screen.dart';
 import 'package:signalsync/theme/app_theme.dart';
@@ -70,7 +71,12 @@ void main() {
 
   testWidgets('Valid credentials trigger only a simulated sign-in', (tester) async {
     await tester.pumpWidget(
-      const MaterialApp(home: LoginScreen(role: UserRole.citizen)),
+      MaterialApp(
+        home: const LoginScreen(role: UserRole.citizen),
+        routes: {
+          AppRoutes.citizenDashboard: (_) => const CitizenDashboardScreen(),
+        },
+      ),
     );
     await tester.enterText(find.byType(TextFormField).first, 'citizen@example.com');
     await tester.enterText(find.byType(TextFormField).last, 'safeSignal123');
@@ -85,6 +91,76 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('Continue'), findsOneWidget);
+    await tester.ensureVisible(find.text('Continue'));
+    await tester.tap(find.text('Continue'));
+    await tester.pumpAndSettle();
+    expect(find.text('Welcome back,'), findsOneWidget);
+    expect(find.byType(NavigationBar), findsOneWidget);
+  });
+
+  testWidgets('Citizen dashboard provides reporting, tracking, alerts, and profile tabs', (tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(home: CitizenDashboardScreen()),
+    );
+
+    expect(find.text('Welcome back,'), findsOneWidget);
+    expect(find.text('Report a traffic signal'), findsOneWidget);
+    expect(find.text('My reports'), findsOneWidget);
+
+    await tester.tap(find.text('Reports'));
+    await tester.pumpAndSettle();
+    expect(
+      find.text('View the traffic signal issues you have reported.'),
+      findsOneWidget,
+    );
+
+    await tester.tap(find.text('Track'));
+    await tester.pumpAndSettle();
+    expect(find.text('Track reports'), findsOneWidget);
+
+    await tester.tap(find.text('Alerts'));
+    await tester.pumpAndSettle();
+    expect(find.text('Notifications'), findsOneWidget);
+
+    await tester.tap(find.text('Profile'));
+    await tester.pumpAndSettle();
+    expect(find.text('My profile'), findsOneWidget);
+  });
+
+  testWidgets('Citizen can add a local demo report from the dashboard', (tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(home: CitizenDashboardScreen()),
+    );
+    await tester.ensureVisible(find.text('Report a traffic signal'));
+    await tester.tap(find.text('Report a traffic signal').first);
+    await tester.pumpAndSettle();
+
+    await tester.enterText(
+      find.byKey(const ValueKey('report-location')),
+      'Cedar Avenue & 2nd Street',
+    );
+    await tester.ensureVisible(find.byKey(const ValueKey('report-issue-type')));
+    await tester.tap(find.byKey(const ValueKey('report-issue-type')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Signal light not working').last);
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Submit demo report'));
+    await tester.tap(find.text('Submit demo report'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Report added'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(AlertDialog),
+        matching: find.textContaining('SS-DEMO-4'),
+      ),
+      findsOneWidget,
+    );
+    await tester.tap(find.text('Done'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Reports'));
+    await tester.pumpAndSettle();
+    expect(find.text('Cedar Avenue & 2nd Street'), findsOneWidget);
   });
 
   testWidgets('Citizen registration validates required fields', (tester) async {
