@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../data/signal_sync_dummy_data.dart';
 import '../models/metric_model.dart';
+import '../theme/app_spacing.dart';
+import '../theme/app_theme.dart';
 import '../widgets/app_page_header.dart';
 import '../widgets/metric_card.dart';
 import '../widgets/signal_history_chart.dart';
@@ -14,9 +16,9 @@ class AnalyticsScreen extends StatelessWidget {
     final colors = Theme.of(context).colorScheme;
     final metricCards = SignalSyncDummyData.metrics.map((metric) {
       final (icon, color) = switch (metric.kind) {
-        MetricKind.uptime => (Icons.check_circle_outline, const Color(0xFF2E9B70)),
+        MetricKind.uptime => (Icons.check_circle_outline, AppTheme.successColor(context)),
         MetricKind.messages => (Icons.swap_vert, colors.primary),
-        MetricKind.latency => (Icons.speed_outlined, const Color(0xFFE59A45)),
+        MetricKind.latency => (Icons.speed_outlined, AppTheme.warningColor(context)),
       };
       return MetricCard(
         label: metric.label,
@@ -28,10 +30,10 @@ class AnalyticsScreen extends StatelessWidget {
 
     return SafeArea(
       child: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
+        padding: AppSpacing.pageInsets,
         children: [
           const AppPageHeader(title: 'Analytics'),
-          const SizedBox(height: 16),
+          const SizedBox(height: AppSpacing.large),
           LayoutBuilder(
             builder: (context, constraints) {
               if (constraints.maxWidth >= 700) {
@@ -40,7 +42,7 @@ class AnalyticsScreen extends StatelessWidget {
                       .map(
                         (card) => Expanded(
                           child: Padding(
-                            padding: const EdgeInsets.only(right: 8),
+                            padding: const EdgeInsets.only(right: AppSpacing.small),
                             child: card,
                           ),
                         ),
@@ -52,18 +54,18 @@ class AnalyticsScreen extends StatelessWidget {
                 crossAxisCount: constraints.maxWidth >= 480 ? 3 : 2,
                 shrinkWrap: true,
                 physics: const NeverScrollableScrollPhysics(),
-                mainAxisSpacing: 8,
-                crossAxisSpacing: 8,
+                mainAxisSpacing: AppSpacing.small,
+                crossAxisSpacing: AppSpacing.small,
                 childAspectRatio: 1.25,
                 children: metricCards,
               );
             },
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: AppSpacing.large),
           Card(
             margin: EdgeInsets.zero,
             child: Padding(
-              padding: const EdgeInsets.all(18),
+              padding: const EdgeInsets.all(AppSpacing.large),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -77,7 +79,7 @@ class AnalyticsScreen extends StatelessWidget {
                     'Last 24 hours',
                     style: TextStyle(color: colors.onSurfaceVariant),
                   ),
-                  const SizedBox(height: 24),
+                  const SizedBox(height: AppSpacing.xxLarge),
                   const SignalHistoryChart(values: SignalSyncDummyData.signalHistory),
                 ],
               ),

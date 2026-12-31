@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../theme/app_spacing.dart';
+
 class AppPageHeader extends StatelessWidget {
   const AppPageHeader({
     super.key,
@@ -27,7 +29,7 @@ class AppPageHeader extends StatelessWidget {
                     ),
               ),
               if (subtitle != null) ...[
-                const SizedBox(height: 2),
+                const SizedBox(height: AppSpacing.xSmall),
                 Text(
                   subtitle!,
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(

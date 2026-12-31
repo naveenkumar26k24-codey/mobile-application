@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../models/device_model.dart';
+import '../theme/app_spacing.dart';
+import '../theme/app_theme.dart';
 import 'signal_strength_badge.dart';
 
 class DeviceListTile extends StatelessWidget {
@@ -17,13 +19,16 @@ class DeviceListTile extends StatelessWidget {
       DeviceKind.beacon => Icons.wifi_tethering,
     };
     final statusColor = device.isOnline
-        ? const Color(0xFF2E9B70)
+        ? AppTheme.successColor(context)
         : Theme.of(context).colorScheme.onSurfaceVariant;
 
     return Card(
       margin: EdgeInsets.zero,
       child: ListTile(
-        contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.medium,
+          vertical: AppSpacing.small,
+        ),
         leading: CircleAvatar(
           backgroundColor: statusColor.withValues(alpha: 0.12),
           foregroundColor: statusColor,

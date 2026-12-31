@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../data/signal_sync_dummy_data.dart';
 import '../widgets/app_page_header.dart';
 import '../widgets/device_list_tile.dart';
+import '../theme/app_spacing.dart';
 
 class DevicesScreen extends StatelessWidget {
   const DevicesScreen({super.key});
@@ -13,7 +14,12 @@ class DevicesScreen extends StatelessWidget {
       child: CustomScrollView(
         slivers: [
           SliverPadding(
-            padding: const EdgeInsets.fromLTRB(20, 12, 20, 8),
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.xLarge,
+              AppSpacing.large,
+              AppSpacing.xLarge,
+              AppSpacing.small,
+            ),
             sliver: SliverList.list(
               children: [
                 AppPageHeader(
@@ -24,24 +30,27 @@ class DevicesScreen extends StatelessWidget {
                     label: const Text('Add'),
                   ),
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: AppSpacing.large),
                 const SearchBar(
                   hintText: 'Search devices',
                   leading: Icon(Icons.search),
-                  elevation: WidgetStatePropertyAll(0),
-                  padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 16)),
                 ),
               ],
             ),
           ),
           SliverPadding(
-            padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.xLarge,
+              AppSpacing.small,
+              AppSpacing.xLarge,
+              AppSpacing.xxLarge,
+            ),
             sliver: SliverGrid(
               gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
                 maxCrossAxisExtent: 420,
                 mainAxisExtent: 92,
-                mainAxisSpacing: 8,
-                crossAxisSpacing: 8,
+                mainAxisSpacing: AppSpacing.small,
+                crossAxisSpacing: AppSpacing.small,
               ),
               delegate: SliverChildBuilderDelegate(
                 (context, index) {

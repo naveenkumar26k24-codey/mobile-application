@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../data/signal_sync_dummy_data.dart';
+import '../theme/app_spacing.dart';
+import '../theme/app_theme.dart';
 import '../widgets/device_list_tile.dart';
 
 class DashboardScreen extends StatelessWidget {
@@ -12,10 +14,10 @@ class DashboardScreen extends StatelessWidget {
 
     return SafeArea(
       child: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
+        padding: AppSpacing.pageInsets,
         children: [
           _Header(colors: colors),
-          const SizedBox(height: 20),
+          const SizedBox(height: AppSpacing.xLarge),
           LayoutBuilder(
             builder: (context, constraints) {
               final wide = constraints.maxWidth >= 700;
@@ -23,27 +25,27 @@ class DashboardScreen extends StatelessWidget {
                 return Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Expanded(flex: 3, child: _NetworkCard(colors: colors)),
-                    const SizedBox(width: 16),
+                    const Expanded(flex: 3, child: _NetworkCard()),
+                    const SizedBox(width: AppSpacing.large),
                     Expanded(flex: 2, child: _SignalCard(colors: colors)),
                   ],
                 );
               }
               return Column(
                 children: [
-                  _NetworkCard(colors: colors),
-                  const SizedBox(height: 12),
+                  const _NetworkCard(),
+                  const SizedBox(height: AppSpacing.medium),
                   _SignalCard(colors: colors),
                 ],
               );
             },
           ),
-          const SizedBox(height: 20),
-          Text('Recent activity', style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
-          const SizedBox(height: 10),
+          const SizedBox(height: AppSpacing.xLarge),
+          Text('Recent activity', style: Theme.of(context).textTheme.titleMedium),
+          const SizedBox(height: AppSpacing.medium),
           ...SignalSyncDummyData.devices.take(3).map(
                 (device) => Padding(
-                  padding: const EdgeInsets.only(bottom: 8),
+                  padding: const EdgeInsets.only(bottom: AppSpacing.small),
                   child: DeviceListTile(device: device),
                 ),
               ),
@@ -65,70 +67,99 @@ class _Header extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              Text('SignalSync', style: Theme.of(context).textTheme.headlineSmall),
+              const SizedBox(height: AppSpacing.xSmall),
               Text(
-                'SignalSync',
-                style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800),
-              ),
-              const SizedBox(height: 2),
-              Text(
-                'Good morning, Alex',
+                'Public safety network',
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: colors.onSurfaceVariant),
               ),
             ],
           ),
         ),
         Container(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
-          decoration: BoxDecoration(
-            color: const Color(0xFF2E9B70).withValues(alpha: 0.12),
-            borderRadius: BorderRadius.circular(99),
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.medium,
+            vertical: AppSpacing.small,
           ),
-          child: const Row(
+          decoration: BoxDecoration(
+            color: AppTheme.successColor(context).withValues(alpha: 0.12),
+            borderRadius: BorderRadius.circular(AppTheme.radius),
+          ),
+          child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(Icons.circle, size: 8, color: Color(0xFF2E9B70)),
-              SizedBox(width: 6),
-              Text('Live', style: TextStyle(color: Color(0xFF2E9B70), fontWeight: FontWeight.w700)),
+              Icon(
+                Icons.verified_user_outlined,
+                size: 16,
+                color: AppTheme.successColor(context),
+              ),
+              SizedBox(width: AppSpacing.xSmall),
+              Text(
+                'Live',
+                style: TextStyle(
+                  color: AppTheme.successColor(context),
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
             ],
           ),
         ),
-        const SizedBox(width: 8),
-        IconButton.filledTonal(onPressed: () {}, icon: const Icon(Icons.notifications_outlined)),
+        const SizedBox(width: AppSpacing.small),
+        IconButton.filledTonal(
+          tooltip: 'Notifications',
+          onPressed: () {},
+          icon: const Icon(Icons.notifications_outlined),
+        ),
       ],
     );
   }
 }
 class _NetworkCard extends StatelessWidget {
-  const _NetworkCard({required this.colors});
-
-  final ColorScheme colors;
+  const _NetworkCard();
 
   @override
   Widget build(BuildContext context) {
     return Container(
       height: 210,
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.all(AppSpacing.xxLarge),
       decoration: BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [colors.primary, colors.tertiary],
+          colors: [AppTheme.primary, AppTheme.secondary],
         ),
         borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.14)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('NETWORK HEALTH', style: TextStyle(color: Colors.white70, fontWeight: FontWeight.w700, letterSpacing: 0.8)),
+          const Row(
+            children: [
+              Icon(Icons.health_and_safety_outlined, color: Colors.white, size: 18),
+              SizedBox(width: AppSpacing.small),
+              Text(
+                'NETWORK STATUS',
+                style: TextStyle(
+                  color: Colors.white70,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: 1,
+                ),
+              ),
+            ],
+          ),
           const Spacer(),
-          const Text('Excellent', style: TextStyle(color: Colors.white, fontSize: 30, fontWeight: FontWeight.w800)),
-          const SizedBox(height: 4),
+          const Text(
+            'Monitoring',
+            style: TextStyle(color: Colors.white, fontSize: 30, fontWeight: FontWeight.w700),
+          ),
+          const SizedBox(height: AppSpacing.xSmall),
           const Text('3 of 4 devices online', style: TextStyle(color: Colors.white70)),
-          const SizedBox(height: 14),
+          const SizedBox(height: AppSpacing.medium),
           ClipRRect(
             borderRadius: BorderRadius.circular(99),
             child: const LinearProgressIndicator(
-              value: 0.96,
+              value: 0.75,
               minHeight: 7,
               backgroundColor: Colors.white24,
               valueColor: AlwaysStoppedAnimation(Colors.white),
@@ -152,7 +183,7 @@ class _SignalCard extends StatelessWidget {
       child: SizedBox(
         height: 210,
         child: Padding(
-          padding: const EdgeInsets.all(18),
+          padding: const EdgeInsets.all(AppSpacing.large),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -168,7 +199,7 @@ class _SignalCard extends StatelessWidget {
                   ),
                 ],
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: AppSpacing.medium),
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 crossAxisAlignment: CrossAxisAlignment.end,

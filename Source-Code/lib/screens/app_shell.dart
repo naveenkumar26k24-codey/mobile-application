@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../routes/app_routes.dart';
+import '../theme/app_spacing.dart';
 import '../theme/app_theme.dart';
 import 'analytics_screen.dart';
 import 'dashboard_screen.dart';
@@ -71,12 +72,17 @@ class _SignalSyncShellState extends State<SignalSyncShell> {
                   onDestinationSelected: (index) {
                     setState(() => _selectedRoute = AppRoutes.tabs[index].path);
                   },
-                  leading: const Padding(
-                    padding: EdgeInsets.symmetric(vertical: 12),
+                  leading: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      vertical: AppSpacing.large,
+                    ),
                     child: CircleAvatar(
                       radius: 22,
-                      backgroundColor: Color(0xFF6750A4),
-                      child: Icon(Icons.graphic_eq, color: Colors.white),
+                      backgroundColor: Theme.of(context).colorScheme.primaryContainer,
+                      child: Icon(
+                        Icons.health_and_safety_outlined,
+                        color: Theme.of(context).colorScheme.onPrimaryContainer,
+                      ),
                     ),
                   ),
                   destinations: AppRoutes.tabs

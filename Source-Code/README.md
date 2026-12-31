@@ -1,6 +1,7 @@
 # SignalSync
 
 A frontend-only Flutter Android dashboard for monitoring connected devices and signal health.
+Its public-safety visual system pairs deep navy surfaces with clear teal status indicators and restrained amber alerts.
 It uses Material 3, responsive phone/tablet layouts, and light/dark/system themes.
 The app does not include authentication, backend services, database storage, or network integrations.
 
@@ -24,7 +25,7 @@ lib/
 | `widgets/` | Reusable UI pieces shared across screens, such as device rows, metric cards, and charts. |
 | `models/` | Typed Dart data structures for devices and analytics metrics. |
 | `routes/` | Central route names and navigation destination metadata used by the app shell. |
-| `theme/` | Material 3 color schemes and shared light/dark theme configuration. |
+| `theme/` | Material 3 light/dark palettes, component styles, typography, and shared spacing tokens. |
 | `data/` | Local dummy devices, metrics, and chart values used to populate the frontend. Replace this source with a repository/API later if needed; no backend is currently connected. |
 
 Screens consume models and dummy data, then compose reusable widgets. This keeps UI layout, data shape, navigation configuration, and styling in separate places.

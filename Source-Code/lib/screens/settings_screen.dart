@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../theme/app_spacing.dart';
 import '../widgets/app_page_header.dart';
 
 class SettingsScreen extends StatelessWidget {
@@ -16,10 +17,10 @@ class SettingsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return SafeArea(
       child: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
+        padding: AppSpacing.pageInsets,
         children: [
           const AppPageHeader(title: 'Settings'),
-          const SizedBox(height: 16),
+          const SizedBox(height: AppSpacing.large),
           Card(
             margin: EdgeInsets.zero,
             child: Column(
@@ -50,7 +51,7 @@ class SettingsScreen extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: AppSpacing.medium),
           const Card(
             margin: EdgeInsets.zero,
             child: Column(
@@ -73,7 +74,7 @@ class SettingsScreen extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: AppSpacing.medium),
           const Card(
             margin: EdgeInsets.zero,
             child: ListTile(
