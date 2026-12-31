@@ -62,7 +62,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   void _continue() {
     if (_currentPage == _steps.length - 1) {
       Navigator.of(context).pushNamedAndRemoveUntil(
-        AppRoutes.home,
+        AppRoutes.roles,
         (route) => false,
       );
       return;
@@ -108,7 +108,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   TextButton(
                     onPressed: () {
                       Navigator.of(context).pushNamedAndRemoveUntil(
-                        AppRoutes.home,
+                        AppRoutes.roles,
                         (route) => false,
                       );
                     },

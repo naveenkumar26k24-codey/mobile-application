@@ -998,7 +998,7 @@ void main() {
 
     await tester.tap(find.text('Get started'));
     await tester.pumpAndSettle();
-    expect(find.text('Overview'), findsOneWidget);
+    expect(find.text('Choose your role'), findsOneWidget);
   });
 
   testWidgets('Role selection opens the selected role sign-in preview', (tester) async {
@@ -1028,15 +1028,72 @@ void main() {
     expect(find.text('Devices'), findsOneWidget);
     expect(find.text('Analytics'), findsOneWidget);
     expect(find.text('Settings'), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('generic-notifications-button')));
+    await tester.pumpAndSettle();
+    expect(find.text('Citizen updates • Dummy data'), findsOneWidget);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
   });
 
-  testWidgets('Device navigation renders dummy device data', (tester) async {
+  testWidgets('Device navigation supports search, add, and detail preview', (tester) async {
     await tester.pumpWidget(const MaterialApp(home: SignalSyncShell()));
     await tester.tap(find.text('Devices'));
     await tester.pumpAndSettle();
 
     expect(find.text('Living room sensor'), findsOneWidget);
     expect(find.text('Garage beacon'), findsOneWidget);
+
+    final searchField = find.descendant(
+      of: find.byKey(const ValueKey('device-search')),
+      matching: find.byType(TextField),
+    );
+    await tester.enterText(searchField, 'Garage');
+    await tester.pumpAndSettle();
+    expect(find.text('Garage beacon'), findsOneWidget);
+    expect(find.text('Living room sensor'), findsNothing);
+    await tester.enterText(searchField, '');
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const ValueKey('device-add-button')));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const ValueKey('device-name-field')),
+      'Demo traffic gateway',
+    );
+    await tester.tap(find.byKey(const ValueKey('device-add-confirm')));
+    await tester.pumpAndSettle();
+    expect(find.text('Demo traffic gateway'), findsOneWidget);
+
+    await tester.tap(find.text('Demo traffic gateway'));
+    await tester.pumpAndSettle();
+    expect(find.text('Demo traffic gateway'), findsNWidgets(2));
+    expect(find.text('Device ID: demo-device-5'), findsOneWidget);
+  });
+
+  testWidgets('Generic settings toggles update local demo preferences', (tester) async {
+    await tester.pumpWidget(const MaterialApp(home: SignalSyncShell()));
+    await tester.tap(find.text('Settings'));
+    await tester.pumpAndSettle();
+
+    expect(
+      tester.widget<SwitchListTile>(
+        find.byKey(const ValueKey('device-alerts-toggle')),
+      ).value,
+      isTrue,
+    );
+    await tester.tap(find.byKey(const ValueKey('device-alerts-toggle')));
+    await tester.pumpAndSettle();
+    expect(
+      tester.widget<SwitchListTile>(
+        find.byKey(const ValueKey('device-alerts-toggle')),
+      ).value,
+      isFalse,
+    );
+
+    await tester.tap(find.byKey(const ValueKey('generic-about')));
+    await tester.pumpAndSettle();
+    expect(find.text('About SignalSync'), findsOneWidget);
   });
 
   testWidgets('Wide layout uses a navigation rail', (tester) async {

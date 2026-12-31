@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 
 import '../data/signal_sync_dummy_data.dart';
+import '../models/user_role.dart';
 import '../theme/app_spacing.dart';
 import '../theme/app_theme.dart';
 import '../widgets/device_list_tile.dart';
+import 'notification_center_screen.dart';
 
 class DashboardScreen extends StatelessWidget {
   const DashboardScreen({super.key});
@@ -16,7 +18,18 @@ class DashboardScreen extends StatelessWidget {
       child: ListView(
         padding: AppSpacing.pageInsets,
         children: [
-          _Header(colors: colors),
+          _Header(
+            colors: colors,
+            onNotifications: () {
+              Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const NotificationCenterScreen(
+                    role: UserRole.citizen,
+                  ),
+                ),
+              );
+            },
+          ),
           const SizedBox(height: AppSpacing.xLarge),
           LayoutBuilder(
             builder: (context, constraints) {
@@ -55,9 +68,13 @@ class DashboardScreen extends StatelessWidget {
   }
 }
 class _Header extends StatelessWidget {
-  const _Header({required this.colors});
+  const _Header({
+    required this.colors,
+    required this.onNotifications,
+  });
 
   final ColorScheme colors;
+  final VoidCallback onNotifications;
 
   @override
   Widget build(BuildContext context) {
@@ -106,8 +123,9 @@ class _Header extends StatelessWidget {
         ),
         const SizedBox(width: AppSpacing.small),
         IconButton.filledTonal(
+          key: const ValueKey('generic-notifications-button'),
           tooltip: 'Notifications',
-          onPressed: () {},
+          onPressed: onNotifications,
           icon: const Icon(Icons.notifications_outlined),
         ),
       ],
