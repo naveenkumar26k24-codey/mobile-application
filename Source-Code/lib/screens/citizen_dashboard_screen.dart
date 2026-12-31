@@ -758,7 +758,7 @@ class _TrackReportsTab extends StatelessWidget {
               .map(
                 (report) => Padding(
                   padding: const EdgeInsets.only(bottom: AppSpacing.medium),
-                  child: _ReportCard(report: report),
+                  child: _TrackingCard(report: report),
                 ),
               ),
         ],
@@ -772,19 +772,14 @@ class _TrackingCard extends StatelessWidget {
 
   final CitizenReport report;
 
-  static const _steps = [
-    'Report received',
-    'Reviewed by authorities',
-    'Maintenance team assigned',
-    'Signal issue resolved',
-  ];
-
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     final currentStep = report.status.progressIndex;
+    final timeline = CitizenDummyData.timelineFor(report);
 
     return Card(
+      key: ValueKey('tracking-card-${report.id}'),
       child: Padding(
         padding: const EdgeInsets.all(AppSpacing.large),
         child: Column(
@@ -815,20 +810,30 @@ class _TrackingCard extends StatelessWidget {
                     color: colors.onSurfaceVariant,
                   ),
             ),
-            const SizedBox(height: AppSpacing.large),
-            for (var index = 0; index < _steps.length; index++)
-              _ProgressStep(
-                label: _steps[index],
-                isComplete: index <= currentStep,
-                isLast: index == _steps.length - 1,
-              ),
+            const SizedBox(height: AppSpacing.medium),
+            Text('Report details', style: Theme.of(context).textTheme.titleSmall),
+            const SizedBox(height: AppSpacing.xSmall),
+            Text(report.details),
             const SizedBox(height: AppSpacing.small),
             Text(
-              report.lastUpdated,
+              'Reported ${MaterialLocalizations.of(context).formatMediumDate(report.reportedAt)}  •  ${report.lastUpdated}',
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
                     color: colors.onSurfaceVariant,
                   ),
             ),
+            const SizedBox(height: AppSpacing.large),
+            Text(
+              'Progress timeline',
+              style: Theme.of(context).textTheme.titleSmall,
+            ),
+            const SizedBox(height: AppSpacing.medium),
+            for (var index = 0; index < timeline.length; index++)
+              _ProgressStep(
+                entry: timeline[index],
+                isComplete: index < currentStep,
+                isCurrent: index == currentStep,
+                isLast: index == timeline.length - 1,
+              ),
           ],
         ),
       ),
@@ -838,19 +843,24 @@ class _TrackingCard extends StatelessWidget {
 
 class _ProgressStep extends StatelessWidget {
   const _ProgressStep({
-    required this.label,
+    required this.entry,
     required this.isComplete,
+    required this.isCurrent,
     required this.isLast,
   });
 
-  final String label;
+  final ReportTimelineEntry entry;
   final bool isComplete;
+  final bool isCurrent;
   final bool isLast;
 
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    final color = isComplete ? colors.primary : colors.outlineVariant;
+    final color =
+        isComplete || isCurrent ? colors.primary : colors.outlineVariant;
+    final stateLabel =
+        isComplete ? 'Completed' : isCurrent ? 'Current' : 'Upcoming';
 
     return IntrinsicHeight(
       child: Row(
@@ -863,7 +873,9 @@ class _ProgressStep extends StatelessWidget {
                 Icon(
                   isComplete
                       ? Icons.check_circle_rounded
-                      : Icons.radio_button_unchecked_rounded,
+                      : isCurrent
+                          ? Icons.radio_button_checked_rounded
+                          : Icons.radio_button_unchecked_rounded,
                   size: 18,
                   color: color,
                 ),
@@ -881,13 +893,46 @@ class _ProgressStep extends StatelessWidget {
           Expanded(
             child: Padding(
               padding: const EdgeInsets.only(bottom: AppSpacing.medium),
-              child: Text(
-                label,
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: isComplete ? null : colors.onSurfaceVariant,
-                      fontWeight:
-                          isComplete ? FontWeight.w600 : FontWeight.normal,
-                    ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          entry.stage,
+                          style:
+                              Theme.of(context).textTheme.bodyMedium?.copyWith(
+                                    fontWeight: isComplete || isCurrent
+                                        ? FontWeight.w700
+                                        : FontWeight.normal,
+                                  ),
+                        ),
+                      ),
+                      Text(
+                        stateLabel,
+                        style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                              color: color,
+                              fontWeight: FontWeight.w700,
+                            ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: AppSpacing.xSmall),
+                  Text(
+                    'Status date: ${entry.date == null ? 'Pending' : MaterialLocalizations.of(context).formatMediumDate(entry.date!)}',
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          color: colors.onSurfaceVariant,
+                        ),
+                  ),
+                  const SizedBox(height: AppSpacing.xSmall),
+                  Text(
+                    entry.remarks,
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          color: colors.onSurfaceVariant,
+                        ),
+                  ),
+                ],
               ),
             ),
           ),

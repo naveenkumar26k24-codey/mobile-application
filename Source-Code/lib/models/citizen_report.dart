@@ -15,9 +15,9 @@ extension CitizenReportStatusDetails on CitizenReportStatus {
 
   int get progressIndex => switch (this) {
         CitizenReportStatus.received => 0,
-        CitizenReportStatus.assigned => 1,
-        CitizenReportStatus.inProgress => 2,
-        CitizenReportStatus.resolved => 3,
+        CitizenReportStatus.assigned => 3,
+        CitizenReportStatus.inProgress => 4,
+        CitizenReportStatus.resolved => 5,
       };
 }
 
@@ -49,4 +49,16 @@ class CitizenReport {
   final double? longitude;
   final CitizenReportStatus status;
   final String lastUpdated;
+}
+
+class ReportTimelineEntry {
+  const ReportTimelineEntry({
+    required this.stage,
+    required this.remarks,
+    this.date,
+  });
+
+  final String stage;
+  final DateTime? date;
+  final String remarks;
 }

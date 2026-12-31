@@ -117,6 +117,49 @@ void main() {
     await tester.tap(find.text('Track'));
     await tester.pumpAndSettle();
     expect(find.text('Track reports'), findsOneWidget);
+    final trackingCard = find.byKey(const ValueKey('tracking-card-SS-2041'));
+    for (final stage in [
+      'Submitted',
+      'Under review',
+      'Verified',
+      'Assigned',
+      'Resolved',
+    ]) {
+      expect(
+        find.descendant(of: trackingCard, matching: find.text(stage)),
+        findsOneWidget,
+      );
+    }
+    expect(
+      find.descendant(
+        of: trackingCard,
+        matching: find.text('In progress'),
+      ),
+      findsNWidgets(2),
+    );
+    final inProgressDate = MaterialLocalizations.of(
+      tester.element(trackingCard),
+    ).formatMediumDate(DateTime(2026, 12, 31, 10, 15));
+    expect(
+      find.descendant(
+        of: trackingCard,
+        matching: find.text('Status date: $inProgressDate'),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: trackingCard,
+        matching: find.text(
+          'Technician is inspecting the controller and signal lamps.',
+        ),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const ValueKey('tracking-card-SS-2019')),
+      findsOneWidget,
+    );
 
     await tester.tap(find.text('Alerts'));
     await tester.pumpAndSettle();

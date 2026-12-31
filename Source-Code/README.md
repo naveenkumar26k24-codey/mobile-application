@@ -4,7 +4,7 @@ A frontend-only Flutter Android dashboard for monitoring connected devices and s
 Its public-safety visual system pairs deep navy surfaces with clear teal status indicators and restrained amber alerts.
 It uses Material 3, responsive phone/tablet layouts, and light/dark/system themes.
 The app opens with an animated SignalSync splash, introduces citizen traffic-signal reporting, explains how to submit and track a report, and offers citizen, traffic authority, and maintenance team sign-in previews. The citizen flow includes a dedicated dashboard for reports, tracking, alerts, and profile.
-Login, citizen registration, traffic-signal reporting, and reset-password flows provide client-side validation and demo-only feedback. The citizen My Reports screen displays sample traffic-signal report cards with search and fault-type filters. Photo selection and simulated camera capture stay local; the map and current-location selector use sample coordinates without accessing GPS or online maps. The app creates no accounts and sends no credentials, email, reports, or photos to a service.
+Login, citizen registration, traffic-signal reporting, and reset-password flows provide client-side validation and demo-only feedback. The citizen My Reports screen displays sample traffic-signal report cards with search and fault-type filters, and Track shows a dated six-stage timeline with sample remarks. Photo selection and simulated camera capture stay local; the map and current-location selector use sample coordinates without accessing GPS or online maps. The app creates no accounts and sends no credentials, email, reports, or photos to a service.
 It does not include authentication services, backend services, database storage, or network integrations.
 
 ## Source structure
