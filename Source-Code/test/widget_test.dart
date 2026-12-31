@@ -9,6 +9,7 @@ import 'package:signalsync/screens/citizen_dashboard_screen.dart';
 import 'package:signalsync/screens/login_screen.dart';
 import 'package:signalsync/screens/registration_screen.dart';
 import 'package:signalsync/screens/traffic_authority_dashboard_screen.dart';
+import 'package:signalsync/screens/traffic_authority_reports_screen.dart';
 import 'package:signalsync/theme/app_theme.dart';
 
 void main() {
@@ -26,6 +27,7 @@ void main() {
       AppRoutes.authorityLogin,
     );
     expect(AppRoutes.authorityDashboard, '/traffic-authority');
+    expect(AppRoutes.authorityReports, '/traffic-authority/reports');
     expect(
       AppRoutes.loginRouteFor(UserRole.maintenanceTeam),
       AppRoutes.maintenanceLogin,
@@ -107,7 +109,13 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
 
     await tester.pumpWidget(
-      const MaterialApp(home: TrafficAuthorityDashboardScreen()),
+      MaterialApp(
+        home: const TrafficAuthorityDashboardScreen(),
+        routes: {
+          AppRoutes.authorityReports: (_) =>
+              const TrafficAuthorityReportsScreen(),
+        },
+      ),
     );
 
     expect(find.text('Traffic authority'), findsOneWidget);
@@ -131,6 +139,83 @@ void main() {
     expect(find.text('Recent reports'), findsOneWidget);
     expect(find.text('SS-2412'), findsOneWidget);
     expect(find.text('Cedar Avenue & 8th Street'), findsOneWidget);
+    await tester.tap(find.text('View all'));
+    await tester.pumpAndSettle();
+    expect(find.text('Report management'), findsOneWidget);
+    expect(find.text('Submitted reports'), findsOneWidget);
+  });
+
+  testWidgets('Authority report management searches, filters, and shows details', (tester) async {
+    tester.view.physicalSize = const Size(800, 1200);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(
+      const MaterialApp(home: TrafficAuthorityReportsScreen()),
+    );
+    expect(find.text('Showing 8 of 8 reports'), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('authority-report-photo-SS-2412')),
+      findsOneWidget,
+    );
+
+    await tester.enterText(
+      find.byKey(const ValueKey('authority-report-search')),
+      'Union Boulevard',
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('SS-2411'), findsOneWidget);
+    expect(find.text('SS-2412'), findsNothing);
+
+    await tester.enterText(
+      find.byKey(const ValueKey('authority-report-search')),
+      '',
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.byKey(const ValueKey('authority-report-filter-verified')),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Showing 1 of 8 reports'), findsOneWidget);
+    expect(find.text('SS-2411'), findsOneWidget);
+    expect(find.text('SS-2412'), findsNothing);
+
+    await tester.tap(
+      find.byKey(const ValueKey('authority-report-filter-all')),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('authority-fault-filter')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Signal stuck on red').last);
+    await tester.pumpAndSettle();
+    expect(find.text('Showing 2 of 8 reports'), findsOneWidget);
+
+    await tester.ensureVisible(find.text('Clear filters'));
+    await tester.tap(find.text('Clear filters'));
+    await tester.pumpAndSettle();
+    final firstReport = find.byKey(
+      const ValueKey('authority-report-card-SS-2412'),
+    );
+    await tester.ensureVisible(firstReport);
+    await tester.tap(firstReport);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Report details'), findsOneWidget);
+    expect(
+      find.text(
+        'The northbound signal remains red after the cross street clears.',
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('authority-report-details-sheet')),
+        matching: find.text('SIG-2412'),
+      ),
+      findsOneWidget,
+    );
+    expect(find.textContaining('Local demo preview only.'), findsOneWidget);
   });
 
   testWidgets('Traffic authority demo sign-in opens its dashboard', (tester) async {

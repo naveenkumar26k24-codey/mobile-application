@@ -2,9 +2,12 @@ import 'package:flutter/material.dart';
 
 import '../data/authority_dummy_data.dart';
 import '../models/authority_report.dart';
+import '../routes/app_routes.dart';
 import '../theme/app_spacing.dart';
 import '../theme/app_theme.dart';
 import '../widgets/app_page_header.dart';
+import '../widgets/authority_report_status_chip.dart';
+import '../widgets/demo_data_badge.dart';
 
 class TrafficAuthorityDashboardScreen extends StatelessWidget {
   const TrafficAuthorityDashboardScreen({super.key});
@@ -49,7 +52,7 @@ class TrafficAuthorityDashboardScreen extends StatelessWidget {
               AppPageHeader(
                 title: 'Traffic authority',
                 subtitle: 'Signal fault operations • Riverton',
-                trailing: _DemoDataBadge(color: colors.secondary),
+                trailing: DemoDataBadge(color: colors.secondary),
               ),
               const SizedBox(height: AppSpacing.xLarge),
               _AuthorityWelcomeCard(total: AuthorityDummyData.totalReports),
@@ -111,9 +114,13 @@ class TrafficAuthorityDashboardScreen extends StatelessWidget {
                 },
               ),
               const SizedBox(height: AppSpacing.xLarge),
-              const _SectionHeading(
+              _SectionHeading(
                 title: 'Recent reports',
                 subtitle: 'Latest sample submissions from across the city',
+                actionLabel: 'View all',
+                onAction: () {
+                  Navigator.of(context).pushNamed(AppRoutes.authorityReports);
+                },
               ),
               const SizedBox(height: AppSpacing.medium),
               _RecentReportsCard(reports: AuthorityDummyData.recentReports),
@@ -243,63 +250,44 @@ class _AuthorityWelcomeCard extends StatelessWidget {
   }
 }
 
-class _DemoDataBadge extends StatelessWidget {
-  const _DemoDataBadge({required this.color});
-
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.medium,
-        vertical: AppSpacing.small,
-      ),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(99),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(Icons.dataset_outlined, size: 16, color: color),
-          const SizedBox(width: AppSpacing.xSmall),
-          Text(
-            'DEMO DATA',
-            style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                  color: color,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: 0.4,
-                ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
 class _SectionHeading extends StatelessWidget {
   const _SectionHeading({
     required this.title,
     required this.subtitle,
+    this.actionLabel,
+    this.onAction,
   });
 
   final String title;
   final String subtitle;
+  final String? actionLabel;
+  final VoidCallback? onAction;
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        Text(title, style: Theme.of(context).textTheme.titleLarge),
-        const SizedBox(height: AppSpacing.xSmall),
-        Text(
-          subtitle,
-          style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(title, style: Theme.of(context).textTheme.titleLarge),
+              const SizedBox(height: AppSpacing.xSmall),
+              Text(
+                subtitle,
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    ),
               ),
+            ],
+          ),
         ),
+        if (actionLabel != null && onAction != null)
+          TextButton(
+            onPressed: onAction,
+            child: Text(actionLabel!),
+          ),
       ],
     );
   }
@@ -478,7 +466,7 @@ class _StatusDistributionRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = _statusColor(context, item.status);
+    final color = authorityReportStatusColor(context, item.status);
 
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: AppSpacing.xSmall),
@@ -574,7 +562,7 @@ class _RecentAuthorityReportTile extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: AppSpacing.small),
-              _AuthorityStatusChip(status: report.status),
+              AuthorityReportStatusChip(status: report.status),
             ],
           ),
           const SizedBox(height: AppSpacing.small),
@@ -614,46 +602,4 @@ class _RecentAuthorityReportTile extends StatelessWidget {
       ),
     );
   }
-}
-
-class _AuthorityStatusChip extends StatelessWidget {
-  const _AuthorityStatusChip({required this.status});
-
-  final AuthorityReportStatus status;
-
-  @override
-  Widget build(BuildContext context) {
-    final color = _statusColor(context, status);
-
-    return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.small,
-        vertical: AppSpacing.xSmall,
-      ),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(99),
-      ),
-      child: Text(
-        status.label,
-        style: Theme.of(context).textTheme.labelSmall?.copyWith(
-              color: color,
-              fontWeight: FontWeight.w700,
-            ),
-      ),
-    );
-  }
-}
-
-Color _statusColor(BuildContext context, AuthorityReportStatus status) {
-  final colors = Theme.of(context).colorScheme;
-
-  return switch (status) {
-    AuthorityReportStatus.submitted => AppTheme.warningColor(context),
-    AuthorityReportStatus.underReview => colors.primary,
-    AuthorityReportStatus.verified => colors.secondary,
-    AuthorityReportStatus.assigned => AppTheme.warningColor(context),
-    AuthorityReportStatus.inProgress => colors.primary,
-    AuthorityReportStatus.resolved => AppTheme.successColor(context),
-  };
 }

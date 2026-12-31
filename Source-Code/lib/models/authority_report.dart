@@ -24,16 +24,22 @@ class AuthorityReport {
     required this.junctionName,
     required this.district,
     required this.faultType,
+    required this.signalId,
+    required this.details,
     required this.reportedAt,
     required this.status,
+    this.photoName,
   });
 
   final String id;
   final String junctionName;
   final String district;
   final String faultType;
+  final String signalId;
+  final String details;
   final DateTime reportedAt;
   final AuthorityReportStatus status;
+  final String? photoName;
 }
 
 class MonthlyReportCount {
