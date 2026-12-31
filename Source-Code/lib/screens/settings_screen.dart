@@ -49,9 +49,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   onTap: () {
                     Navigator.of(context).push(
                       MaterialPageRoute<void>(
-                        builder: (_) => const ProfileSettingsScreen(
-                          role: UserRole.citizen,
-                        ),
+                        builder: (_) =>
+                            const ProfileSettingsScreen(role: UserRole.citizen),
                       ),
                     );
                   },
@@ -109,7 +108,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       setState(() => _locationSharingEnabled = value),
                   secondary: const Icon(Icons.location_on_outlined),
                   title: const Text('Location sharing'),
-                  subtitle: const Text('Demo preference only; no location is sent'),
+                  subtitle: const Text(
+                    'Demo preference only; no location is sent',
+                  ),
                 ),
               ],
             ),
@@ -134,8 +135,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       ),
                       actions: [
                         FilledButton(
-                          onPressed: () =>
-                              Navigator.of(dialogContext).pop(),
+                          onPressed: () => Navigator.of(dialogContext).pop(),
                           child: const Text('Close'),
                         ),
                       ],
@@ -157,8 +157,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       ),
                       actions: [
                         FilledButton(
-                          onPressed: () =>
-                              Navigator.of(dialogContext).pop(),
+                          onPressed: () => Navigator.of(dialogContext).pop(),
                           child: const Text('Close'),
                         ),
                       ],

@@ -6,11 +6,7 @@ import '../theme/app_theme.dart';
 import 'signal_strength_badge.dart';
 
 class DeviceListTile extends StatelessWidget {
-  const DeviceListTile({
-    super.key,
-    required this.device,
-    this.onTap,
-  });
+  const DeviceListTile({super.key, required this.device, this.onTap});
 
   final DeviceModel device;
   final VoidCallback? onTap;
@@ -40,7 +36,10 @@ class DeviceListTile extends StatelessWidget {
           foregroundColor: statusColor,
           child: Icon(icon),
         ),
-        title: Text(device.name, style: const TextStyle(fontWeight: FontWeight.w700)),
+        title: Text(
+          device.name,
+          style: const TextStyle(fontWeight: FontWeight.w700),
+        ),
         subtitle: Text(device.status),
         trailing: SignalStrengthBadge(signalDbm: device.signalDbm),
       ),

@@ -5,10 +5,7 @@ import '../routes/app_routes.dart';
 import '../theme/app_spacing.dart';
 
 class ProfileSettingsScreen extends StatefulWidget {
-  const ProfileSettingsScreen({
-    super.key,
-    required this.role,
-  });
+  const ProfileSettingsScreen({super.key, required this.role});
 
   final UserRole role;
 
@@ -21,13 +18,14 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
 
   Future<void> _editProfile() async {
     final formKey = GlobalKey<FormState>();
-    final nameController = TextEditingController(text: _profile.name);
-    final emailController = TextEditingController(text: _profile.email);
-    final phoneController = TextEditingController(text: _profile.phone);
+    var name = _profile.name;
+    var email = _profile.email;
+    var phone = _profile.phone;
 
     final updatedProfile = await showDialog<_ProfileDetails>(
       context: context,
       builder: (dialogContext) => AlertDialog(
+        scrollable: true,
         title: const Text('Edit profile'),
         content: Form(
           key: formKey,
@@ -37,7 +35,8 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
               children: [
                 TextFormField(
                   key: const ValueKey('profile-edit-name'),
-                  controller: nameController,
+                  initialValue: name,
+                  onChanged: (value) => name = value,
                   textCapitalization: TextCapitalization.words,
                   decoration: const InputDecoration(labelText: 'Full name'),
                   validator: (value) => value == null || value.trim().isEmpty
@@ -47,7 +46,8 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
                 const SizedBox(height: AppSpacing.medium),
                 TextFormField(
                   key: const ValueKey('profile-edit-email'),
-                  controller: emailController,
+                  initialValue: email,
+                  onChanged: (value) => email = value,
                   keyboardType: TextInputType.emailAddress,
                   decoration: const InputDecoration(labelText: 'Email'),
                   validator: (value) {
@@ -60,7 +60,8 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
                 const SizedBox(height: AppSpacing.medium),
                 TextFormField(
                   key: const ValueKey('profile-edit-phone'),
-                  controller: phoneController,
+                  initialValue: phone,
+                  onChanged: (value) => phone = value,
                   keyboardType: TextInputType.phone,
                   decoration: const InputDecoration(labelText: 'Phone'),
                   validator: (value) => value == null || value.trim().isEmpty
@@ -82,9 +83,9 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
               if (!(formKey.currentState?.validate() ?? false)) return;
               Navigator.of(dialogContext).pop(
                 _ProfileDetails(
-                  name: nameController.text.trim(),
-                  email: emailController.text.trim(),
-                  phone: phoneController.text.trim(),
+                  name: name.trim(),
+                  email: email.trim(),
+                  phone: phone.trim(),
                   organization: _profile.organization,
                 ),
               );
@@ -95,9 +96,6 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
       ),
     );
 
-    nameController.dispose();
-    emailController.dispose();
-    phoneController.dispose();
     if (!mounted || updatedProfile == null) return;
 
     setState(() => _profile = updatedProfile);
@@ -106,15 +104,15 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
 
   Future<void> _changePassword() async {
     final formKey = GlobalKey<FormState>();
-    final currentPasswordController = TextEditingController();
-    final newPasswordController = TextEditingController();
-    final confirmPasswordController = TextEditingController();
+    var currentPassword = '';
+    var newPassword = '';
     var obscurePasswords = true;
 
     final changed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => StatefulBuilder(
         builder: (context, setDialogState) => AlertDialog(
+          scrollable: true,
           title: const Text('Change password'),
           content: Form(
             key: formKey,
@@ -124,13 +122,14 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
                 children: [
                   TextFormField(
                     key: const ValueKey('password-current'),
-                    controller: currentPasswordController,
+                    onChanged: (value) => currentPassword = value,
                     obscureText: obscurePasswords,
                     decoration: InputDecoration(
                       labelText: 'Current password',
                       suffixIcon: IconButton(
-                        tooltip:
-                            obscurePasswords ? 'Show passwords' : 'Hide passwords',
+                        tooltip: obscurePasswords
+                            ? 'Show passwords'
+                            : 'Hide passwords',
                         onPressed: () => setDialogState(
                           () => obscurePasswords = !obscurePasswords,
                         ),
@@ -148,7 +147,7 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
                   const SizedBox(height: AppSpacing.medium),
                   TextFormField(
                     key: const ValueKey('password-new'),
-                    controller: newPasswordController,
+                    onChanged: (value) => newPassword = value,
                     obscureText: obscurePasswords,
                     decoration: const InputDecoration(
                       labelText: 'New password',
@@ -157,7 +156,7 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
                       if (value == null || value.length < 8) {
                         return 'Use at least 8 characters.';
                       }
-                      if (value == currentPasswordController.text) {
+                      if (value == currentPassword) {
                         return 'Choose a different password.';
                       }
                       return null;
@@ -166,15 +165,12 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
                   const SizedBox(height: AppSpacing.medium),
                   TextFormField(
                     key: const ValueKey('password-confirm'),
-                    controller: confirmPasswordController,
                     obscureText: obscurePasswords,
                     decoration: const InputDecoration(
                       labelText: 'Confirm new password',
                     ),
                     validator: (value) =>
-                        value != newPasswordController.text
-                            ? 'Passwords do not match.'
-                            : null,
+                        value != newPassword ? 'Passwords do not match.' : null,
                   ),
                 ],
               ),
@@ -198,9 +194,6 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
       ),
     );
 
-    currentPasswordController.dispose();
-    newPasswordController.dispose();
-    confirmPasswordController.dispose();
     if (!mounted || changed != true) return;
     _showDemoMessage(
       'Password change confirmed for this demo. No account service was contacted.',
@@ -231,10 +224,8 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
     );
     if (!mounted || confirmed != true) return;
 
-    Navigator.of(context).pushNamedAndRemoveUntil(
-      AppRoutes.roles,
-      (_) => false,
-    );
+    Navigator.of(context)
+        .pushNamedAndRemoveUntil(AppRoutes.roles, (_) => false);
   }
 
   void _showInfo(String title, IconData icon, String message) {
@@ -293,14 +284,16 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
                                 children: [
                                   Text(
                                     _profile.name,
-                                    style:
-                                        Theme.of(context).textTheme.titleLarge,
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .titleLarge,
                                   ),
                                   const SizedBox(height: AppSpacing.xSmall),
                                   Text(
                                     _profile.email,
-                                    style:
-                                        Theme.of(context).textTheme.bodySmall,
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .bodySmall,
                                   ),
                                 ],
                               ),
@@ -373,7 +366,9 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
                         key: const ValueKey('profile-change-password'),
                         leading: const Icon(Icons.lock_outline_rounded),
                         title: const Text('Change password'),
-                        subtitle: const Text('Update your demo sign-in password'),
+                        subtitle: const Text(
+                          'Update your demo sign-in password',
+                        ),
                         trailing: const Icon(Icons.chevron_right_rounded),
                         onTap: _changePassword,
                       ),
@@ -405,7 +400,9 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
                       ListTile(
                         leading: const Icon(Icons.privacy_tip_outlined),
                         title: const Text('Privacy policy'),
-                        subtitle: const Text('How this demo handles your information'),
+                        subtitle: const Text(
+                          'How this demo handles your information',
+                        ),
                         trailing: const Icon(Icons.chevron_right_rounded),
                         onTap: () => _showInfo(
                           'Privacy policy',
@@ -421,10 +418,7 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
                   key: const ValueKey('profile-logout'),
                   onPressed: _confirmLogout,
                   icon: Icon(Icons.logout_rounded, color: colors.error),
-                  label: Text(
-                    'Log out',
-                    style: TextStyle(color: colors.error),
-                  ),
+                  label: Text('Log out', style: TextStyle(color: colors.error)),
                 ),
               ],
             ),
@@ -436,10 +430,7 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
 }
 
 class ProfileSettingsButton extends StatelessWidget {
-  const ProfileSettingsButton({
-    super.key,
-    required this.role,
-  });
+  const ProfileSettingsButton({super.key, required this.role});
 
   final UserRole role;
 
@@ -500,22 +491,22 @@ class _ProfileDetails {
 _ProfileDetails _profileFor(UserRole role) {
   return switch (role) {
     UserRole.citizen => const _ProfileDetails(
-        name: 'Alex Morgan',
-        email: 'alex.morgan@example.com',
-        phone: '(555) 010-2041',
-        organization: 'Resident • Riverton',
-      ),
+      name: 'Alex Morgan',
+      email: 'alex.morgan@example.com',
+      phone: '(555) 010-2041',
+      organization: 'Resident • Riverton',
+    ),
     UserRole.trafficAuthority => const _ProfileDetails(
-        name: 'Jordan Lee',
-        email: 'jordan.lee@riverton.gov',
-        phone: '(555) 010-8102',
-        organization: 'Traffic Operations • Riverton',
-      ),
+      name: 'Jordan Lee',
+      email: 'jordan.lee@riverton.gov',
+      phone: '(555) 010-8102',
+      organization: 'Traffic Operations • Riverton',
+    ),
     UserRole.maintenanceTeam => const _ProfileDetails(
-        name: 'Riley Chen',
-        email: 'riley.chen@signalsync.demo',
-        phone: '(555) 010-7734',
-        organization: 'North District Field Team',
-      ),
+      name: 'Riley Chen',
+      email: 'riley.chen@signalsync.demo',
+      phone: '(555) 010-7734',
+      organization: 'North District Field Team',
+    ),
   };
 }

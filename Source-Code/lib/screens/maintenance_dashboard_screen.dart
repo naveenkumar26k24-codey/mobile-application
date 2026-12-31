@@ -49,7 +49,10 @@ class _MaintenanceDashboardScreenState
             .where((task) => task.status == MaintenanceTaskStatus.completed)
             .toList(),
       ),
-      const NotificationCenterScreen(role: UserRole.maintenanceTeam),
+      const NotificationCenterScreen(
+        role: UserRole.maintenanceTeam,
+        embedded: true,
+      ),
     ];
 
     return Scaffold(
@@ -57,10 +60,7 @@ class _MaintenanceDashboardScreenState
         child: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 1040),
-            child: IndexedStack(
-              index: _selectedIndex,
-              children: pages,
-            ),
+            child: IndexedStack(index: _selectedIndex, children: pages),
           ),
         ),
       ),
@@ -171,7 +171,7 @@ class _MaintenanceOverviewTab extends StatelessWidget {
                 crossAxisCount: columns,
                 mainAxisSpacing: AppSpacing.medium,
                 crossAxisSpacing: AppSpacing.medium,
-                childAspectRatio: columns == 4 ? 1.5 : 1.05,
+                childAspectRatio: columns == 4 ? 1.35 : 1.0,
               ),
               itemBuilder: (context, index) {
                 final metric = metrics[index];
@@ -188,9 +188,8 @@ class _MaintenanceOverviewTab extends StatelessWidget {
         const SizedBox(height: AppSpacing.xSmall),
         Text(
           'Review priority, location, and due date for each work order.',
-          style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: colors.onSurfaceVariant,
-              ),
+          style: Theme.of(context).textTheme.bodySmall
+              ?.copyWith(color: colors.onSurfaceVariant),
         ),
         const SizedBox(height: AppSpacing.medium),
         ...tasks.map(
@@ -239,9 +238,8 @@ class _MaintenanceTaskListTab extends StatelessWidget {
         const SizedBox(height: AppSpacing.large),
         Text(
           '${tasks.length} ${tasks.length == 1 ? 'task' : 'tasks'}',
-          style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: colors.onSurfaceVariant,
-              ),
+          style: Theme.of(context).textTheme.bodySmall
+              ?.copyWith(color: colors.onSurfaceVariant),
         ),
         const SizedBox(height: AppSpacing.medium),
         if (tasks.isEmpty)
@@ -276,10 +274,7 @@ class _MaintenanceMetric {
 }
 
 class _MaintenanceMetricCard extends StatelessWidget {
-  const _MaintenanceMetricCard({
-    super.key,
-    required this.metric,
-  });
+  const _MaintenanceMetricCard({super.key, required this.metric});
 
   final _MaintenanceMetric metric;
 
@@ -306,19 +301,17 @@ class _MaintenanceMetricCard extends StatelessWidget {
             const Spacer(),
             Text(
               '${metric.value}',
-              style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                    fontSize: 27,
-                    fontWeight: FontWeight.w800,
-                  ),
+              style: Theme.of(context).textTheme.headlineSmall
+                  ?.copyWith(fontSize: 27, fontWeight: FontWeight.w800),
             ),
             Text(
               metric.label,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
-                    fontWeight: FontWeight.w600,
-                  ),
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+                fontWeight: FontWeight.w600,
+              ),
             ),
           ],
         ),
@@ -344,11 +337,7 @@ class _MaintenanceWelcomeCard extends StatelessWidget {
       ),
       child: Row(
         children: [
-          const Icon(
-            Icons.handyman_outlined,
-            color: Colors.white,
-            size: 34,
-          ),
+          const Icon(Icons.handyman_outlined, color: Colors.white, size: 34),
           const SizedBox(width: AppSpacing.large),
           Expanded(
             child: Column(
@@ -357,16 +346,15 @@ class _MaintenanceWelcomeCard extends StatelessWidget {
                 Text(
                   'Keep every intersection moving.',
                   style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        color: Colors.white,
-                        fontWeight: FontWeight.w800,
-                      ),
+                    color: Colors.white,
+                    fontWeight: FontWeight.w800,
+                  ),
                 ),
                 const SizedBox(height: AppSpacing.xSmall),
                 Text(
                   'Your assigned work and repair progress are sample data only.',
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: Colors.white.withValues(alpha: 0.86),
-                      ),
+                  style: Theme.of(context).textTheme.bodySmall
+                      ?.copyWith(color: Colors.white.withValues(alpha: 0.86)),
                 ),
               ],
             ),
@@ -384,10 +372,7 @@ class _MaintenanceWelcomeCard extends StatelessWidget {
 }
 
 class _MaintenanceTaskCard extends StatelessWidget {
-  const _MaintenanceTaskCard({
-    required this.task,
-    required this.onTap,
-  });
+  const _MaintenanceTaskCard({required this.task, required this.onTap});
 
   final MaintenanceTask task;
   final VoidCallback onTap;
@@ -426,9 +411,8 @@ class _MaintenanceTaskCard extends StatelessWidget {
                 '${task.junctionName} • Signal ${task.signalId}',
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: colors.onSurfaceVariant,
-                    ),
+                style: Theme.of(context).textTheme.bodySmall
+                    ?.copyWith(color: colors.onSurfaceVariant),
               ),
               const SizedBox(height: AppSpacing.small),
               Row(
@@ -444,9 +428,8 @@ class _MaintenanceTaskCard extends StatelessWidget {
                       task.location,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            color: colors.onSurfaceVariant,
-                          ),
+                      style: Theme.of(context).textTheme.bodySmall
+                          ?.copyWith(color: colors.onSurfaceVariant),
                     ),
                   ),
                 ],
@@ -456,9 +439,8 @@ class _MaintenanceTaskCard extends StatelessWidget {
                 task.description,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: colors.onSurfaceVariant,
-                    ),
+                style: Theme.of(context).textTheme.bodySmall
+                    ?.copyWith(color: colors.onSurfaceVariant),
               ),
               const SizedBox(height: AppSpacing.medium),
               Row(
@@ -478,16 +460,14 @@ class _MaintenanceTaskCard extends StatelessWidget {
                   const SizedBox(width: AppSpacing.xSmall),
                   Text(
                     'Reported ${MaterialLocalizations.of(context).formatMediumDate(task.reportedAt)}',
-                    style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                          color: colors.onSurfaceVariant,
-                        ),
+                    style: Theme.of(context).textTheme.labelSmall
+                        ?.copyWith(color: colors.onSurfaceVariant),
                   ),
                   const Spacer(),
                   Text(
                     'Due ${MaterialLocalizations.of(context).formatMediumDate(task.dueAt)}',
-                    style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                          color: colors.onSurfaceVariant,
-                        ),
+                    style: Theme.of(context).textTheme.labelSmall
+                        ?.copyWith(color: colors.onSurfaceVariant),
                   ),
                 ],
               ),
@@ -531,10 +511,8 @@ class _MaintenanceStatusChip extends StatelessWidget {
       ),
       child: Text(
         status.label,
-        style: Theme.of(context).textTheme.labelSmall?.copyWith(
-              color: color,
-              fontWeight: FontWeight.w700,
-            ),
+        style: Theme.of(context).textTheme.labelSmall
+            ?.copyWith(color: color, fontWeight: FontWeight.w700),
       ),
     );
   }
@@ -565,10 +543,8 @@ class _PriorityBadge extends StatelessWidget {
       ),
       child: Text(
         priority.label,
-        style: Theme.of(context).textTheme.labelSmall?.copyWith(
-              color: color,
-              fontWeight: FontWeight.w700,
-            ),
+        style: Theme.of(context).textTheme.labelSmall
+            ?.copyWith(color: color, fontWeight: FontWeight.w700),
       ),
     );
   }

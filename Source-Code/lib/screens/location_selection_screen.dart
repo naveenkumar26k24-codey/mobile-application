@@ -257,13 +257,17 @@ class _CoordinateCard extends StatelessWidget {
                     children: [
                       Icon(icon, size: 18, color: colors.primary),
                       const SizedBox(width: AppSpacing.xSmall),
-                      Text(
-                        label,
-                        style:
-                            Theme.of(context).textTheme.labelSmall?.copyWith(
-                                  color: colors.onSurfaceVariant,
-                                  letterSpacing: 0.4,
-                                ),
+                      Expanded(
+                        child: Text(
+                          label,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style:
+                              Theme.of(context).textTheme.labelSmall?.copyWith(
+                                    color: colors.onSurfaceVariant,
+                                    letterSpacing: 0.4,
+                                  ),
+                        ),
                       ),
                     ],
                   ),

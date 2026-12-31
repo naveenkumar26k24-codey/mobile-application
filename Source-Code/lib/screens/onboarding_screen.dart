@@ -17,22 +17,19 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       icon: Icons.location_on_outlined,
       eyebrow: 'STEP 01 · LOCATION',
       title: 'Choose the intersection',
-      description:
-          'Pin the crossing where the traffic signal is damaged, dark, or behaving unexpectedly.',
+      description: 'Pin the crossing where the traffic signal is damaged, dark, or behaving unexpectedly.',
     ),
     _OnboardingStep(
       icon: Icons.camera_alt_outlined,
       eyebrow: 'STEP 02 · DETAILS',
       title: 'Describe what you see',
-      description:
-          'Add a short note and, when safe, a photo so responders can understand the issue.',
+      description: 'Add a short note and, when safe, a photo so responders can understand the issue.',
     ),
     _OnboardingStep(
       icon: Icons.update_outlined,
       eyebrow: 'STEP 03 · FOLLOW-UP',
       title: 'Keep track of your report',
-      description:
-          'Review the report status and stay informed as the signal issue is addressed.',
+      description: 'Review the report status and stay informed as the signal issue is addressed.',
     ),
   ];
 
@@ -61,10 +58,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   void _continue() {
     if (_currentPage == _steps.length - 1) {
-      Navigator.of(context).pushNamedAndRemoveUntil(
-        AppRoutes.roles,
-        (route) => false,
-      );
+      Navigator.of(context)
+          .pushNamedAndRemoveUntil(AppRoutes.roles, (route) => false);
       return;
     }
     _goToPage(_currentPage + 1);
@@ -135,7 +130,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                         const SizedBox(height: AppSpacing.xxLarge),
                         Text(
                           step.eyebrow,
-                          style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                          style: Theme.of(context).textTheme.labelMedium
+                              ?.copyWith(
                                 color: colors.secondary,
                                 letterSpacing: 1.1,
                                 fontWeight: FontWeight.w700,
@@ -150,7 +146,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                         const SizedBox(height: AppSpacing.small),
                         Text(
                           step.description,
-                          style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                          style: Theme.of(context).textTheme.bodyLarge
+                              ?.copyWith(
                                 color: colors.onSurfaceVariant,
                                 height: 1.5,
                               ),
@@ -173,9 +170,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 children: [
                   Text(
                     '${_currentPage + 1} of ${_steps.length}',
-                    style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                          color: colors.onSurfaceVariant,
-                        ),
+                    style: Theme.of(context).textTheme.labelLarge
+                        ?.copyWith(color: colors.onSurfaceVariant),
                   ),
                   const SizedBox(width: AppSpacing.medium),
                   Expanded(
@@ -193,7 +189,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   FilledButton(
                     onPressed: _continue,
                     child: Text(
-                      _currentPage == _steps.length - 1 ? 'Get started' : 'Next',
+                      _currentPage == _steps.length - 1
+                          ? 'Get started'
+                          : 'Next',
                     ),
                   ),
                 ],

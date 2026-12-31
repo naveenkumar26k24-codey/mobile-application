@@ -24,18 +24,27 @@ class WelcomeScreen extends StatelessWidget {
                   children: [
                     const SignalSyncLogo(size: 44),
                     const SizedBox(width: AppSpacing.medium),
-                    Text(
-                      'SignalSync',
-                      style: Theme.of(context).textTheme.titleLarge,
+                    Expanded(
+                      child: Text(
+                        'SignalSync',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: Theme.of(context).textTheme.titleLarge,
+                      ),
                     ),
-                    const Spacer(),
-                    Text(
-                      'CITIZEN REPORTING',
-                      style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                            color: colors.secondary,
-                            letterSpacing: 0.8,
-                            fontWeight: FontWeight.w700,
-                          ),
+                    const SizedBox(width: AppSpacing.small),
+                    Flexible(
+                      child: Text(
+                        'CITIZEN REPORTING',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        textAlign: TextAlign.end,
+                        style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                              color: colors.secondary,
+                              letterSpacing: 0.8,
+                              fontWeight: FontWeight.w700,
+                            ),
+                      ),
                     ),
                   ],
                 ),

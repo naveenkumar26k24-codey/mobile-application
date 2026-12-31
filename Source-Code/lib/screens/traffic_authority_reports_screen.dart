@@ -422,15 +422,15 @@ class _AuthorityReportCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Row(
+                    Wrap(
+                      spacing: AppSpacing.xSmall,
+                      runSpacing: AppSpacing.xSmall,
+                      crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
-                        Expanded(
-                          child: Text(
-                            report.id,
-                            style: Theme.of(context).textTheme.titleSmall,
-                          ),
+                        Text(
+                          report.id,
+                          style: Theme.of(context).textTheme.titleSmall,
                         ),
-                        const SizedBox(width: AppSpacing.xSmall),
                         AuthorityReportStatusChip(status: report.status),
                       ],
                     ),

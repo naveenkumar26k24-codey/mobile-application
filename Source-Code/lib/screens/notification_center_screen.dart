@@ -11,10 +11,12 @@ class NotificationCenterScreen extends StatefulWidget {
     super.key,
     required this.role,
     this.onUnreadCountChanged,
+    this.embedded = false,
   });
 
   final UserRole role;
   final ValueChanged<int>? onUnreadCountChanged;
+  final bool embedded;
 
   @override
   State<NotificationCenterScreen> createState() =>
@@ -22,8 +24,9 @@ class NotificationCenterScreen extends StatefulWidget {
 }
 
 class _NotificationCenterScreenState extends State<NotificationCenterScreen> {
-  late final List<SignalNotification> _notifications =
-      List.of(NotificationDummyData.forRole(widget.role));
+  late final List<SignalNotification> _notifications = List.of(
+    NotificationDummyData.forRole(widget.role),
+  );
 
   int get _unreadCount =>
       _notifications.where((notification) => !notification.isRead).length;
@@ -75,27 +78,41 @@ class _NotificationCenterScreenState extends State<NotificationCenterScreen> {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
 
-    return ListView(
+    final clearAllButton = TextButton.icon(
+      key: const ValueKey('notifications-clear-all'),
+      onPressed: _notifications.isEmpty ? null : _clearAll,
+      icon: const Icon(Icons.delete_sweep_outlined),
+      label: const Text('Clear all'),
+    );
+    final list = ListView(
       padding: AppSpacing.pageInsets,
       children: [
-        AppPageHeader(
-          title: 'Notifications',
-          subtitle: '${widget.role.label} updates • Dummy data',
-          trailing: TextButton.icon(
-            key: const ValueKey('notifications-clear-all'),
-            onPressed: _notifications.isEmpty ? null : _clearAll,
-            icon: const Icon(Icons.delete_sweep_outlined),
-            label: const Text('Clear all'),
+        if (widget.embedded)
+          AppPageHeader(
+            title: 'Notifications',
+            subtitle: '${widget.role.label} updates • Dummy data',
+            trailing: clearAllButton,
+          )
+        else
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  '${widget.role.label} updates • Dummy data',
+                  style: Theme.of(context).textTheme.bodyMedium
+                      ?.copyWith(color: colors.onSurfaceVariant),
+                ),
+              ),
+              clearAllButton,
+            ],
           ),
-        ),
         const SizedBox(height: AppSpacing.medium),
         Text(
           _notifications.isEmpty
               ? 'No notifications'
               : '$_unreadCount unread • ${_notifications.length} total',
-          style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: colors.onSurfaceVariant,
-              ),
+          style: Theme.of(context).textTheme.bodySmall
+              ?.copyWith(color: colors.onSurfaceVariant),
         ),
         const SizedBox(height: AppSpacing.large),
         if (_notifications.isEmpty)
@@ -113,6 +130,20 @@ class _NotificationCenterScreenState extends State<NotificationCenterScreen> {
             ),
           ),
       ],
+    );
+
+    if (widget.embedded) return list;
+
+    return Scaffold(
+      appBar: AppBar(title: const Text('Notifications')),
+      body: SafeArea(
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 880),
+            child: list,
+          ),
+        ),
+      ),
     );
   }
 }
@@ -163,11 +194,11 @@ class _NotificationCard extends StatelessWidget {
                     Text(
                       notification.title,
                       style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                            color: foreground,
-                            fontWeight: notification.isRead
-                                ? FontWeight.w600
-                                : FontWeight.w800,
-                          ),
+                        color: foreground,
+                        fontWeight: notification.isRead
+                            ? FontWeight.w600
+                            : FontWeight.w800,
+                      ),
                     ),
                     const SizedBox(height: AppSpacing.xSmall),
                     Text(
@@ -182,7 +213,8 @@ class _NotificationCard extends StatelessWidget {
                       children: [
                         Text(
                           notification.type.label,
-                          style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                          style: Theme.of(context).textTheme.labelSmall
+                              ?.copyWith(
                                 color: colors.primary,
                                 fontWeight: FontWeight.w700,
                               ),
@@ -196,20 +228,21 @@ class _NotificationCard extends StatelessWidget {
                               color: colors.onSurfaceVariant,
                             ),
                             const SizedBox(width: AppSpacing.xSmall),
-                            Text(
-                              notification.timestamp,
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .labelSmall
-                                  ?.copyWith(
-                                    color: colors.onSurfaceVariant,
-                                  ),
+                            Flexible(
+                              child: Text(
+                                notification.timestamp,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: Theme.of(context).textTheme.labelSmall
+                                    ?.copyWith(color: colors.onSurfaceVariant),
+                              ),
                             ),
                           ],
                         ),
                         Text(
                           notification.isRead ? 'Read' : 'Unread',
-                          style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                          style: Theme.of(context).textTheme.labelSmall
+                              ?.copyWith(
                                 color: notification.isRead
                                     ? colors.onSurfaceVariant
                                     : colors.primary,
@@ -259,9 +292,8 @@ class _EmptyNotifications extends StatelessWidget {
             Text(
               'New report and repair updates will appear here.',
               textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: colors.onSurfaceVariant,
-                  ),
+              style: Theme.of(context).textTheme.bodySmall
+                  ?.copyWith(color: colors.onSurfaceVariant),
             ),
           ],
         ),

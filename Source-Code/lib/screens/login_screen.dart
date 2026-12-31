@@ -68,12 +68,13 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   Future<void> _showPasswordReset() async {
-    final resetController = TextEditingController(text: _emailController.text);
+    final resetEmail = _emailController.text;
     final resetFormKey = GlobalKey<FormState>();
     final requested = await showDialog<bool>(
       context: context,
       builder: (dialogContext) {
         return AlertDialog(
+          scrollable: true,
           icon: const Icon(Icons.lock_reset_outlined),
           title: const Text('Reset your password'),
           content: Form(
@@ -85,7 +86,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 const Text('Enter your email to preview the reset flow.'),
                 const SizedBox(height: AppSpacing.large),
                 TextFormField(
-                  controller: resetController,
+                  initialValue: resetEmail,
                   autofocus: true,
                   keyboardType: TextInputType.emailAddress,
                   decoration: const InputDecoration(
@@ -114,7 +115,6 @@ class _LoginScreenState extends State<LoginScreen> {
         );
       },
     );
-    resetController.dispose();
 
     if (requested == true && mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -156,9 +156,8 @@ class _LoginScreenState extends State<LoginScreen> {
                 const SizedBox(height: AppSpacing.small),
                 Text(
                   'Sign in to continue as ${widget.role.label.toLowerCase()}.',
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: colors.onSurfaceVariant,
-                      ),
+                  style: Theme.of(context).textTheme.bodyMedium
+                      ?.copyWith(color: colors.onSurfaceVariant),
                   textAlign: TextAlign.center,
                 ),
                 const SizedBox(height: AppSpacing.xLarge),
@@ -231,7 +230,9 @@ class _LoginScreenState extends State<LoginScreen> {
                           Align(
                             alignment: Alignment.centerRight,
                             child: TextButton(
-                              onPressed: _isSubmitting ? null : _showPasswordReset,
+                              onPressed: _isSubmitting
+                                  ? null
+                                  : _showPasswordReset,
                               child: const Text('Forgot password?'),
                             ),
                           ),
@@ -260,8 +261,9 @@ class _LoginScreenState extends State<LoginScreen> {
                             OutlinedButton.icon(
                               onPressed: _isSubmitting
                                   ? null
-                                  : () => Navigator.of(context)
-                                      .pushNamed(AppRoutes.citizenRegistration),
+                                  : () => Navigator.of(
+                                      context,
+                                    ).pushNamed(AppRoutes.citizenRegistration),
                               icon: const Icon(Icons.person_add_alt_1_outlined),
                               label: const Text('Create a citizen account'),
                             ),
@@ -274,9 +276,8 @@ class _LoginScreenState extends State<LoginScreen> {
                 const SizedBox(height: AppSpacing.large),
                 Text(
                   'This sign-in screen is a frontend demo. No credentials are sent or stored.',
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: colors.onSurfaceVariant,
-                      ),
+                  style: Theme.of(context).textTheme.bodySmall
+                      ?.copyWith(color: colors.onSurfaceVariant),
                   textAlign: TextAlign.center,
                 ),
               ],

@@ -14,8 +14,7 @@ class DevicesScreen extends StatefulWidget {
 }
 
 class _DevicesScreenState extends State<DevicesScreen> {
-  late final List<DeviceModel> _devices =
-      List.of(SignalSyncDummyData.devices);
+  late final List<DeviceModel> _devices = List.of(SignalSyncDummyData.devices);
   String _query = '';
 
   List<DeviceModel> get _filteredDevices {
@@ -35,13 +34,14 @@ class _DevicesScreenState extends State<DevicesScreen> {
 
   Future<void> _addDevice() async {
     final formKey = GlobalKey<FormState>();
-    final nameController = TextEditingController();
+    var name = '';
     var selectedKind = DeviceKind.sensor;
 
     final newDevice = await showDialog<DeviceModel>(
       context: context,
       builder: (dialogContext) => StatefulBuilder(
         builder: (context, setDialogState) => AlertDialog(
+          scrollable: true,
           title: const Text('Add demo device'),
           content: Form(
             key: formKey,
@@ -50,7 +50,7 @@ class _DevicesScreenState extends State<DevicesScreen> {
               children: [
                 TextFormField(
                   key: const ValueKey('device-name-field'),
-                  controller: nameController,
+                  onChanged: (value) => name = value,
                   decoration: const InputDecoration(labelText: 'Device name'),
                   validator: (value) => value == null || value.trim().isEmpty
                       ? 'Enter a device name.'
@@ -59,7 +59,7 @@ class _DevicesScreenState extends State<DevicesScreen> {
                 const SizedBox(height: AppSpacing.medium),
                 DropdownButtonFormField<DeviceKind>(
                   key: const ValueKey('device-kind-dropdown'),
-                  value: selectedKind,
+                  initialValue: selectedKind,
                   decoration: const InputDecoration(labelText: 'Device type'),
                   items: DeviceKind.values
                       .map(
@@ -91,7 +91,7 @@ class _DevicesScreenState extends State<DevicesScreen> {
                 Navigator.of(dialogContext).pop(
                   DeviceModel(
                     id: 'demo-device-$number',
-                    name: nameController.text.trim(),
+                    name: name.trim(),
                     kind: selectedKind,
                     status: 'Online • Demo',
                     signalDbm: -62,
@@ -106,7 +106,6 @@ class _DevicesScreenState extends State<DevicesScreen> {
       ),
     );
 
-    nameController.dispose();
     if (!mounted || newDevice == null) return;
     setState(() => _devices.insert(0, newDevice));
     ScaffoldMessenger.of(context).showSnackBar(

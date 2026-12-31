@@ -1,5 +1,3 @@
-import 'dart:typed_data';
-
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
@@ -26,16 +24,14 @@ class CitizenDashboardScreen extends StatefulWidget {
 
 class _CitizenDashboardScreenState extends State<CitizenDashboardScreen> {
   int _selectedIndex = 0;
-  int _unreadCount =
-      NotificationDummyData.unreadCountFor(UserRole.citizen);
+  int _unreadCount = NotificationDummyData.unreadCountFor(UserRole.citizen);
   late final List<CitizenReport> _reports = List.of(CitizenDummyData.reports);
 
   Future<void> _startReport() async {
     final report = await showDialog<CitizenReport>(
       context: context,
-      builder: (_) => _NewReportDialog(
-        nextId: 'SS-DEMO-${_reports.length + 1}',
-      ),
+      builder: (_) =>
+          _NewReportDialog(nextId: 'SS-DEMO-${_reports.length + 1}'),
     );
     if (report == null || !mounted) return;
 
@@ -84,6 +80,7 @@ class _CitizenDashboardScreenState extends State<CitizenDashboardScreen> {
       NotificationCenterScreen(
         role: UserRole.citizen,
         onUnreadCountChanged: _updateUnreadCount,
+        embedded: true,
       ),
       const ProfileSettingsScreen(role: UserRole.citizen),
     ];
@@ -165,8 +162,7 @@ class _CitizenHomeTab extends StatelessWidget {
             CircleAvatar(
               radius: 25,
               backgroundColor: Theme.of(context).colorScheme.primaryContainer,
-              foregroundColor:
-                  Theme.of(context).colorScheme.onPrimaryContainer,
+              foregroundColor: Theme.of(context).colorScheme.onPrimaryContainer,
               child: const Icon(Icons.person_outline_rounded),
             ),
             const SizedBox(width: AppSpacing.medium),
@@ -177,8 +173,8 @@ class _CitizenHomeTab extends StatelessWidget {
                   Text(
                     'Welcome back,',
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                          color: Theme.of(context).colorScheme.onSurfaceVariant,
-                        ),
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    ),
                   ),
                   Text(
                     'Alex Morgan',
@@ -187,10 +183,7 @@ class _CitizenHomeTab extends StatelessWidget {
                 ],
               ),
             ),
-            _NotificationButton(
-              count: unreadCount,
-              onPressed: onNotifications,
-            ),
+            _NotificationButton(count: unreadCount, onPressed: onNotifications),
           ],
         ),
         const SizedBox(height: AppSpacing.xLarge),
@@ -236,13 +229,12 @@ class _CitizenHomeTab extends StatelessWidget {
             message: 'Your submitted traffic signal reports will appear here.',
           )
         else
-          ...reports.take(2).map(
+          ...reports
+              .take(2)
+              .map(
                 (report) => Padding(
                   padding: const EdgeInsets.only(bottom: AppSpacing.small),
-                  child: _ReportCard(
-                    report: report,
-                    onTap: onTrackReports,
-                  ),
+                  child: _ReportCard(report: report, onTap: onTrackReports),
                 ),
               ),
       ],
@@ -285,16 +277,14 @@ class _ReportSignalCard extends StatelessWidget {
           const SizedBox(height: AppSpacing.large),
           Text(
             'See a signal problem?',
-            style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                  color: Colors.white,
-                ),
+            style: Theme.of(context).textTheme.titleLarge
+                ?.copyWith(color: Colors.white),
           ),
           const SizedBox(height: AppSpacing.xSmall),
           Text(
             'Help your community by reporting a faulty traffic signal.',
-            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: Colors.white.withValues(alpha: 0.84),
-                ),
+            style: Theme.of(context).textTheme.bodyMedium
+                ?.copyWith(color: Colors.white.withValues(alpha: 0.84)),
           ),
           const SizedBox(height: AppSpacing.large),
           FilledButton.icon(
@@ -346,15 +336,11 @@ class _StatisticCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      value,
-                      style: Theme.of(context).textTheme.titleLarge,
-                    ),
+                    Text(value, style: Theme.of(context).textTheme.titleLarge),
                     Text(
                       label,
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            color: colors.onSurfaceVariant,
-                          ),
+                      style: Theme.of(context).textTheme.bodySmall
+                          ?.copyWith(color: colors.onSurfaceVariant),
                     ),
                   ],
                 ),
@@ -414,9 +400,8 @@ class _MyReportsTabState extends State<_MyReportsTab> {
         const SizedBox(height: AppSpacing.small),
         Text(
           'Search and review the traffic signal issues you have reported.',
-          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
-              ),
+          style: Theme.of(context).textTheme.bodyMedium
+              ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
         ),
         const SizedBox(height: AppSpacing.large),
         TextField(
@@ -494,10 +479,7 @@ class _MyReportsTabState extends State<_MyReportsTab> {
 }
 
 class _MyReportCard extends StatelessWidget {
-  const _MyReportCard({
-    required this.report,
-    required this.onTap,
-  });
+  const _MyReportCard({required this.report, required this.onTap});
 
   final CitizenReport report;
   final VoidCallback onTap;
@@ -539,17 +521,15 @@ class _MyReportCard extends StatelessWidget {
                       report.junctionName,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                            fontWeight: FontWeight.w600,
-                          ),
+                      style: Theme.of(context).textTheme.bodyMedium
+                          ?.copyWith(fontWeight: FontWeight.w600),
                     ),
                     Text(
                       report.issue,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            color: colors.onSurfaceVariant,
-                          ),
+                      style: Theme.of(context).textTheme.bodySmall
+                          ?.copyWith(color: colors.onSurfaceVariant),
                     ),
                     const SizedBox(height: AppSpacing.xSmall),
                     Row(
@@ -563,10 +543,8 @@ class _MyReportCard extends StatelessWidget {
                         Text(
                           MaterialLocalizations.of(context)
                               .formatMediumDate(report.reportedAt),
-                          style:
-                              Theme.of(context).textTheme.labelSmall?.copyWith(
-                                    color: colors.onSurfaceVariant,
-                                  ),
+                          style: Theme.of(context).textTheme.labelSmall
+                              ?.copyWith(color: colors.onSurfaceVariant),
                         ),
                       ],
                     ),
@@ -635,11 +613,11 @@ class _ReportPhotoThumbnail extends StatelessWidget {
                           ),
                           child: Text(
                             'DEMO',
-                            style:
-                                Theme.of(context).textTheme.labelSmall?.copyWith(
-                                      fontSize: 8,
-                                      fontWeight: FontWeight.w800,
-                                    ),
+                            style: Theme.of(context).textTheme.labelSmall
+                                ?.copyWith(
+                                  fontSize: 8,
+                                  fontWeight: FontWeight.w800,
+                                ),
                           ),
                         ),
                       ),
@@ -708,9 +686,8 @@ class _TrackReportsTab extends StatelessWidget {
         const SizedBox(height: AppSpacing.small),
         Text(
           'Follow each report as it moves toward resolution.',
-          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
-              ),
+          style: Theme.of(context).textTheme.bodyMedium
+              ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
         ),
         const SizedBox(height: AppSpacing.xLarge),
         if (activeReports.isEmpty)
@@ -782,26 +759,26 @@ class _TrackingCard extends StatelessWidget {
             Text(report.issue, style: Theme.of(context).textTheme.bodyLarge),
             Text(
               '${report.junctionName}  •  Signal ${report.signalId}',
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: colors.onSurfaceVariant,
-                  ),
+              style: Theme.of(context).textTheme.bodySmall
+                  ?.copyWith(color: colors.onSurfaceVariant),
             ),
             Text(
               report.location,
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: colors.onSurfaceVariant,
-                  ),
+              style: Theme.of(context).textTheme.bodySmall
+                  ?.copyWith(color: colors.onSurfaceVariant),
             ),
             const SizedBox(height: AppSpacing.medium),
-            Text('Report details', style: Theme.of(context).textTheme.titleSmall),
+            Text(
+              'Report details',
+              style: Theme.of(context).textTheme.titleSmall,
+            ),
             const SizedBox(height: AppSpacing.xSmall),
             Text(report.details),
             const SizedBox(height: AppSpacing.small),
             Text(
               'Reported ${MaterialLocalizations.of(context).formatMediumDate(report.reportedAt)}  •  ${report.lastUpdated}',
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: colors.onSurfaceVariant,
-                  ),
+              style: Theme.of(context).textTheme.bodySmall
+                  ?.copyWith(color: colors.onSurfaceVariant),
             ),
             const SizedBox(height: AppSpacing.large),
             Text(
@@ -839,10 +816,14 @@ class _ProgressStep extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    final color =
-        isComplete || isCurrent ? colors.primary : colors.outlineVariant;
-    final stateLabel =
-        isComplete ? 'Completed' : isCurrent ? 'Current' : 'Upcoming';
+    final color = isComplete || isCurrent
+        ? colors.primary
+        : colors.outlineVariant;
+    final stateLabel = isComplete
+        ? 'Completed'
+        : isCurrent
+        ? 'Current'
+        : 'Upcoming';
 
     return IntrinsicHeight(
       child: Row(
@@ -856,8 +837,8 @@ class _ProgressStep extends StatelessWidget {
                   isComplete
                       ? Icons.check_circle_rounded
                       : isCurrent
-                          ? Icons.radio_button_checked_rounded
-                          : Icons.radio_button_unchecked_rounded,
+                      ? Icons.radio_button_checked_rounded
+                      : Icons.radio_button_unchecked_rounded,
                   size: 18,
                   color: color,
                 ),
@@ -865,7 +846,9 @@ class _ProgressStep extends StatelessWidget {
                   Expanded(
                     child: Container(
                       width: 2,
-                      color: isComplete ? colors.primary : colors.outlineVariant,
+                      color: isComplete
+                          ? colors.primary
+                          : colors.outlineVariant,
                     ),
                   ),
               ],
@@ -883,36 +866,34 @@ class _ProgressStep extends StatelessWidget {
                       Expanded(
                         child: Text(
                           entry.stage,
-                          style:
-                              Theme.of(context).textTheme.bodyMedium?.copyWith(
-                                    fontWeight: isComplete || isCurrent
-                                        ? FontWeight.w700
-                                        : FontWeight.normal,
-                                  ),
+                          style: Theme.of(context).textTheme.bodyMedium
+                              ?.copyWith(
+                                fontWeight: isComplete || isCurrent
+                                    ? FontWeight.w700
+                                    : FontWeight.normal,
+                              ),
                         ),
                       ),
                       Text(
                         stateLabel,
                         style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                              color: color,
-                              fontWeight: FontWeight.w700,
-                            ),
+                          color: color,
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
                     ],
                   ),
                   const SizedBox(height: AppSpacing.xSmall),
                   Text(
                     'Status date: ${entry.date == null ? 'Pending' : MaterialLocalizations.of(context).formatMediumDate(entry.date!)}',
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: colors.onSurfaceVariant,
-                        ),
+                    style: Theme.of(context).textTheme.bodySmall
+                        ?.copyWith(color: colors.onSurfaceVariant),
                   ),
                   const SizedBox(height: AppSpacing.xSmall),
                   Text(
                     entry.remarks,
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: colors.onSurfaceVariant,
-                        ),
+                    style: Theme.of(context).textTheme.bodySmall
+                        ?.copyWith(color: colors.onSurfaceVariant),
                   ),
                 ],
               ),
@@ -925,10 +906,7 @@ class _ProgressStep extends StatelessWidget {
 }
 
 class _NotificationButton extends StatelessWidget {
-  const _NotificationButton({
-    required this.count,
-    required this.onPressed,
-  });
+  const _NotificationButton({required this.count, required this.onPressed});
 
   final int count;
   final VoidCallback onPressed;
@@ -966,10 +944,7 @@ class _NotificationButton extends StatelessWidget {
 }
 
 class _ReportCard extends StatelessWidget {
-  const _ReportCard({
-    required this.report,
-    this.onTap,
-  });
+  const _ReportCard({required this.report, this.onTap});
 
   final CitizenReport report;
   final VoidCallback? onTap;
@@ -1002,38 +977,33 @@ class _ReportCard extends StatelessWidget {
                     const SizedBox(height: AppSpacing.xSmall),
                     Text(
                       report.junctionName,
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            color: colors.onSurfaceVariant,
-                          ),
+                      style: Theme.of(context).textTheme.bodySmall
+                          ?.copyWith(color: colors.onSurfaceVariant),
                     ),
                     Text(
                       report.location,
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            color: colors.onSurfaceVariant,
-                          ),
+                      style: Theme.of(context).textTheme.bodySmall
+                          ?.copyWith(color: colors.onSurfaceVariant),
                     ),
                     if (report.details.isNotEmpty)
                       Text(
                         report.details,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
-                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                              color: colors.onSurfaceVariant,
-                            ),
+                        style: Theme.of(context).textTheme.bodySmall
+                            ?.copyWith(color: colors.onSurfaceVariant),
                       ),
                     const SizedBox(height: AppSpacing.small),
                     Text(
                       '${report.id}  •  Signal ${report.signalId}',
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            color: colors.onSurfaceVariant,
-                          ),
+                      style: Theme.of(context).textTheme.bodySmall
+                          ?.copyWith(color: colors.onSurfaceVariant),
                     ),
                     Text(
                       'Reported ${MaterialLocalizations.of(context).formatMediumDate(report.reportedAt)}'
                       '${report.photoName == null ? '' : '  •  Photo attached'}',
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            color: colors.onSurfaceVariant,
-                          ),
+                      style: Theme.of(context).textTheme.bodySmall
+                          ?.copyWith(color: colors.onSurfaceVariant),
                     ),
                   ],
                 ),
@@ -1073,10 +1043,8 @@ class _ReportStatusChip extends StatelessWidget {
       ),
       child: Text(
         status.label,
-        style: Theme.of(context).textTheme.labelSmall?.copyWith(
-              color: color,
-              fontWeight: FontWeight.w700,
-            ),
+        style: Theme.of(context).textTheme.labelSmall
+            ?.copyWith(color: color, fontWeight: FontWeight.w700),
       ),
     );
   }
@@ -1098,15 +1066,9 @@ class _SectionHeading extends StatelessWidget {
     return Row(
       children: [
         Expanded(
-          child: Text(
-            title,
-            style: Theme.of(context).textTheme.titleLarge,
-          ),
+          child: Text(title, style: Theme.of(context).textTheme.titleLarge),
         ),
-        TextButton(
-          onPressed: onAction,
-          child: Text(actionLabel),
-        ),
+        TextButton(onPressed: onAction, child: Text(actionLabel)),
       ],
     );
   }
@@ -1139,9 +1101,8 @@ class _EmptyState extends StatelessWidget {
             Text(
               message,
               textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: colors.onSurfaceVariant,
-                  ),
+              style: Theme.of(context).textTheme.bodyMedium
+                  ?.copyWith(color: colors.onSurfaceVariant),
             ),
           ],
         ),
@@ -1153,10 +1114,7 @@ class _EmptyState extends StatelessWidget {
 enum _PhotoSource { gallery, camera }
 
 class _PhotoPreviewMessage extends StatelessWidget {
-  const _PhotoPreviewMessage({
-    required this.icon,
-    required this.message,
-  });
+  const _PhotoPreviewMessage({required this.icon, required this.message});
 
   final IconData icon;
   final String message;
@@ -1260,9 +1218,7 @@ class _NewReportDialogState extends State<_NewReportDialog> {
 
   Future<void> _capturePhoto() async {
     final photoName = await Navigator.of(context).push<String>(
-      MaterialPageRoute(
-        builder: (_) => const CameraCaptureScreen(),
-      ),
+      MaterialPageRoute(builder: (_) => const CameraCaptureScreen()),
     );
     if (photoName == null || !mounted) return;
     setState(() {
@@ -1274,9 +1230,7 @@ class _NewReportDialogState extends State<_NewReportDialog> {
 
   Future<void> _selectLocation() async {
     final selection = await Navigator.of(context).push<ReportLocationSelection>(
-      MaterialPageRoute(
-        builder: (_) => const LocationSelectionScreen(),
-      ),
+      MaterialPageRoute(builder: (_) => const LocationSelectionScreen()),
     );
     if (selection == null || !mounted) return;
 
@@ -1343,8 +1297,8 @@ class _NewReportDialogState extends State<_NewReportDialog> {
             AspectRatio(
               aspectRatio: 16 / 9,
               child: FutureBuilder<Uint8List>(
-              future: _selectedPhotoBytes!,
-              builder: (_, snapshot) {
+                future: _selectedPhotoBytes!,
+                builder: (_, snapshot) {
                   if (snapshot.hasError) {
                     return _PhotoPreviewMessage(
                       icon: Icons.broken_image_outlined,
@@ -1352,14 +1306,12 @@ class _NewReportDialogState extends State<_NewReportDialog> {
                     );
                   }
                   if (!snapshot.hasData) {
-                    return const Center(
-                      child: CircularProgressIndicator(),
-                    );
+                    return const Center(child: CircularProgressIndicator());
                   }
                   return Image.memory(
                     snapshot.data!,
                     fit: BoxFit.cover,
-                    errorBuilder: (_, error, __) => _PhotoPreviewMessage(
+                    errorBuilder: (_, error, _) => _PhotoPreviewMessage(
                       icon: Icons.broken_image_outlined,
                       message: 'Image preview failed: $error',
                     ),
@@ -1389,8 +1341,8 @@ class _NewReportDialogState extends State<_NewReportDialog> {
                       ? 'Demo camera preview; no image was captured.'
                       : 'Selected locally; no image was uploaded.',
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: Theme.of(context).colorScheme.onSurfaceVariant,
-                      ),
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
                 ),
                 const SizedBox(height: AppSpacing.small),
                 Row(
@@ -1462,211 +1414,212 @@ class _NewReportDialogState extends State<_NewReportDialog> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-            const Text(
-              'Share clear details to help identify the signal. This report stays on this device.',
-            ),
-            const SizedBox(height: AppSpacing.large),
-            TextFormField(
-              key: const ValueKey('report-junction'),
-              controller: _junctionController,
-              textCapitalization: TextCapitalization.words,
-              textInputAction: TextInputAction.next,
-              onChanged: _clearSelectedCoordinates,
-              decoration: const InputDecoration(
-                labelText: 'Junction name',
-                hintText: 'e.g. Oak Street & 5th Avenue',
-                prefixIcon: Icon(Icons.alt_route_rounded),
-                ),
-              validator: (value) {
-                if (value == null || value.trim().isEmpty) {
-                  return 'Enter the junction name.';
-                }
-                return null;
-              },
-            ),
-            const SizedBox(height: AppSpacing.medium),
-            TextFormField(
-              key: const ValueKey('report-signal-id'),
-              controller: _signalIdController,
-              textCapitalization: TextCapitalization.characters,
-              textInputAction: TextInputAction.next,
-              decoration: const InputDecoration(
-                labelText: 'Signal ID',
-                hintText: 'e.g. SIG-1042',
-                prefixIcon: Icon(Icons.tag_rounded),
-                ),
-              validator: (value) {
-                if (value == null || value.trim().isEmpty) {
-                  return 'Enter the signal ID.';
-                }
-                return null;
-              },
-            ),
-            const SizedBox(height: AppSpacing.medium),
-            DropdownButtonFormField<String>(
-              key: const ValueKey('report-issue-type'),
-              value: _selectedIssue,
-              decoration: const InputDecoration(
-                labelText: 'Fault type',
-                prefixIcon: Icon(Icons.warning_amber_outlined),
-                ),
-              items: _issueTypes
-                  .map(
-                    (issue) => DropdownMenuItem(
-                      value: issue,
-                      child: Text(issue),
-                    ),
-                  )
-                  .toList(),
-              onChanged: (value) {
-                setState(() => _selectedIssue = value);
-              },
-              validator: (value) {
-                if (value == null) return 'Choose a fault type.';
-                return null;
-              },
-            ),
-            const SizedBox(height: AppSpacing.medium),
-            TextFormField(
-              key: const ValueKey('report-description'),
-              controller: _descriptionController,
-              minLines: 2,
-              maxLines: 4,
-              maxLength: 500,
-              textCapitalization: TextCapitalization.sentences,
-              decoration: const InputDecoration(
-                labelText: 'Description',
-                hintText: 'Describe what is wrong with the signal.',
-                alignLabelWithHint: true,
-                prefixIcon: Icon(Icons.notes_rounded),
+              const Text(
+                'Share clear details to help identify the signal. This report stays on this device.',
               ),
-              validator: (value) {
-                if (value == null || value.trim().isEmpty) {
-                  return 'Describe the signal fault.';
-                }
-                if (value.trim().length < 10) {
-                  return 'Add at least 10 characters of detail.';
-                }
-                return null;
-              },
-            ),
-            const SizedBox(height: AppSpacing.medium),
-            FormField<DateTime>(
-              initialValue: _reportedAt,
-              validator: (value) {
-                if (value == null) return 'Select the date of the fault.';
-                return null;
-              },
-              builder: (fieldState) => InputDecorator(
-                decoration: InputDecoration(
-                  labelText: 'Date of fault',
-                  errorText: fieldState.errorText,
-                  prefixIcon: const Icon(Icons.calendar_today_outlined),
+              const SizedBox(height: AppSpacing.large),
+              TextFormField(
+                key: const ValueKey('report-junction'),
+                controller: _junctionController,
+                textCapitalization: TextCapitalization.words,
+                textInputAction: TextInputAction.next,
+                onChanged: _clearSelectedCoordinates,
+                decoration: const InputDecoration(
+                  labelText: 'Junction name',
+                  hintText: 'e.g. Oak Street & 5th Avenue',
+                  prefixIcon: Icon(Icons.alt_route_rounded),
+                ),
+                validator: (value) {
+                  if (value == null || value.trim().isEmpty) {
+                    return 'Enter the junction name.';
+                  }
+                  return null;
+                },
+              ),
+              const SizedBox(height: AppSpacing.medium),
+              TextFormField(
+                key: const ValueKey('report-signal-id'),
+                controller: _signalIdController,
+                textCapitalization: TextCapitalization.characters,
+                textInputAction: TextInputAction.next,
+                decoration: const InputDecoration(
+                  labelText: 'Signal ID',
+                  hintText: 'e.g. SIG-1042',
+                  prefixIcon: Icon(Icons.tag_rounded),
+                ),
+                validator: (value) {
+                  if (value == null || value.trim().isEmpty) {
+                    return 'Enter the signal ID.';
+                  }
+                  return null;
+                },
+              ),
+              const SizedBox(height: AppSpacing.medium),
+              DropdownButtonFormField<String>(
+                key: const ValueKey('report-issue-type'),
+                initialValue: _selectedIssue,
+                decoration: const InputDecoration(
+                  labelText: 'Fault type',
+                  prefixIcon: Icon(Icons.warning_amber_outlined),
+                ),
+                items: _issueTypes
+                    .map(
+                      (issue) =>
+                          DropdownMenuItem(value: issue, child: Text(issue)),
+                    )
+                    .toList(),
+                onChanged: (value) {
+                  setState(() => _selectedIssue = value);
+                },
+                validator: (value) {
+                  if (value == null) return 'Choose a fault type.';
+                  return null;
+                },
+              ),
+              const SizedBox(height: AppSpacing.medium),
+              TextFormField(
+                key: const ValueKey('report-description'),
+                controller: _descriptionController,
+                minLines: 2,
+                maxLines: 4,
+                maxLength: 500,
+                textCapitalization: TextCapitalization.sentences,
+                decoration: const InputDecoration(
+                  labelText: 'Description',
+                  hintText: 'Describe what is wrong with the signal.',
+                  alignLabelWithHint: true,
+                  prefixIcon: Icon(Icons.notes_rounded),
+                ),
+                validator: (value) {
+                  if (value == null || value.trim().isEmpty) {
+                    return 'Describe the signal fault.';
+                  }
+                  if (value.trim().length < 10) {
+                    return 'Add at least 10 characters of detail.';
+                  }
+                  return null;
+                },
+              ),
+              const SizedBox(height: AppSpacing.medium),
+              FormField<DateTime>(
+                initialValue: _reportedAt,
+                validator: (value) {
+                  if (value == null) return 'Select the date of the fault.';
+                  return null;
+                },
+                builder: (fieldState) => InputDecorator(
+                  decoration: InputDecoration(
+                    labelText: 'Date of fault',
+                    errorText: fieldState.errorText,
+                    prefixIcon: const Icon(Icons.calendar_today_outlined),
                   ),
-                child: Row(
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          MaterialLocalizations.of(
+                            context,
+                          ).formatMediumDate(fieldState.value ?? _reportedAt),
+                        ),
+                      ),
+                      IconButton(
+                        key: const ValueKey('report-date'),
+                        tooltip: 'Choose date',
+                        onPressed: () async {
+                          final today = DateUtils.dateOnly(DateTime.now());
+                          final selectedDate = await showDatePicker(
+                            context: context,
+                            initialDate: fieldState.value ?? today,
+                            firstDate: DateTime(2000),
+                            lastDate: today,
+                          );
+                          if (selectedDate == null) return;
+                          fieldState.didChange(selectedDate);
+                          setState(() => _reportedAt = selectedDate);
+                        },
+                        icon: const Icon(Icons.edit_calendar_outlined),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: AppSpacing.medium),
+              OutlinedButton.icon(
+                key: const ValueKey('select-report-location'),
+                onPressed: _selectLocation,
+                icon: const Icon(Icons.map_outlined),
+                label: const Text('Select location on map'),
+              ),
+              if (_latitude != null && _longitude != null) ...[
+                const SizedBox(height: AppSpacing.small),
+                Text(
+                  'Selected coordinates: ${_latitude!.toStringAsFixed(4)}, ${_longitude!.toStringAsFixed(4)}',
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ],
+              const SizedBox(height: AppSpacing.medium),
+              TextFormField(
+                key: const ValueKey('report-location'),
+                controller: _locationController,
+                textCapitalization: TextCapitalization.words,
+                textInputAction: TextInputAction.done,
+                onChanged: _clearSelectedCoordinates,
+                decoration: const InputDecoration(
+                  labelText: 'Location',
+                  hintText: 'Street address or nearby landmark',
+                  prefixIcon: Icon(Icons.location_on_outlined),
+                ),
+                validator: (value) {
+                  if (value == null || value.trim().isEmpty) {
+                    return 'Enter the signal location.';
+                  }
+                  return null;
+                },
+              ),
+              const SizedBox(height: AppSpacing.medium),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  'Photo evidence (optional)',
+                  style: Theme.of(context).textTheme.labelLarge,
+                ),
+              ),
+              const SizedBox(height: AppSpacing.xSmall),
+              if (_selectedPhoto == null && _capturedDemoPhotoName == null)
+                Wrap(
+                  spacing: AppSpacing.small,
+                  runSpacing: AppSpacing.small,
                   children: [
-                    Expanded(
-                      child: Text(
-                        MaterialLocalizations.of(context).formatMediumDate(
-                          fieldState.value ?? _reportedAt,
-                        ),
-                        ),
+                    OutlinedButton.icon(
+                      key: const ValueKey('report-photo'),
+                      onPressed: _isPickingPhoto ? null : _selectPhoto,
+                      icon: _isPickingPhoto
+                          ? const SizedBox(
+                              width: 18,
+                              height: 18,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
+                          : const Icon(Icons.photo_library_outlined),
+                      label: Text(
+                        _isPickingPhoto
+                            ? 'Opening photos...'
+                            : 'Choose a photo',
+                      ),
                     ),
-                    IconButton(
-                      key: const ValueKey('report-date'),
-                      tooltip: 'Choose date',
-                      onPressed: () async {
-                        final today = DateUtils.dateOnly(DateTime.now());
-                        final selectedDate = await showDatePicker(
-                          context: context,
-                          initialDate: fieldState.value ?? today,
-                          firstDate: DateTime(2000),
-                          lastDate: today,
-                        );
-                        if (selectedDate == null) return;
-                        fieldState.didChange(selectedDate);
-                        setState(() => _reportedAt = selectedDate);
-                      },
-                      icon: const Icon(Icons.edit_calendar_outlined),
+                    OutlinedButton.icon(
+                      key: const ValueKey('capture-with-camera'),
+                      onPressed: _isPickingPhoto ? null : _capturePhoto,
+                      icon: const Icon(Icons.camera_alt_outlined),
+                      label: const Text('Capture with camera'),
                     ),
                   ],
-                  ),
-                ),
-            ),
-            const SizedBox(height: AppSpacing.medium),
-            OutlinedButton.icon(
-              key: const ValueKey('select-report-location'),
-              onPressed: _selectLocation,
-              icon: const Icon(Icons.map_outlined),
-              label: const Text('Select location on map'),
-            ),
-            if (_latitude != null && _longitude != null) ...[
-              const SizedBox(height: AppSpacing.small),
-              Text(
-                'Selected coordinates: ${_latitude!.toStringAsFixed(4)}, ${_longitude!.toStringAsFixed(4)}',
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: Theme.of(context).colorScheme.onSurfaceVariant,
-                    ),
-              ),
+                )
+              else
+                _buildSelectedPhoto(),
             ],
-            const SizedBox(height: AppSpacing.medium),
-            TextFormField(
-              key: const ValueKey('report-location'),
-              controller: _locationController,
-              textCapitalization: TextCapitalization.words,
-              textInputAction: TextInputAction.done,
-              onChanged: _clearSelectedCoordinates,
-              decoration: const InputDecoration(
-                labelText: 'Location',
-                hintText: 'Street address or nearby landmark',
-                prefixIcon: Icon(Icons.location_on_outlined),
-                ),
-              validator: (value) {
-                if (value == null || value.trim().isEmpty) {
-                  return 'Enter the signal location.';
-                }
-                return null;
-              },
-            ),
-            const SizedBox(height: AppSpacing.medium),
-            Align(
-              alignment: Alignment.centerLeft,
-              child: Text(
-                'Photo evidence (optional)',
-                style: Theme.of(context).textTheme.labelLarge,
-              ),
-            ),
-            const SizedBox(height: AppSpacing.xSmall),
-            if (_selectedPhoto == null && _capturedDemoPhotoName == null)
-              Wrap(
-                spacing: AppSpacing.small,
-                runSpacing: AppSpacing.small,
-                children: [
-                  OutlinedButton.icon(
-                    key: const ValueKey('report-photo'),
-                    onPressed: _isPickingPhoto ? null : _selectPhoto,
-                    icon: _isPickingPhoto
-                        ? const SizedBox(
-                            width: 18,
-                            height: 18,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          )
-                        : const Icon(Icons.photo_library_outlined),
-                    label: Text(
-                      _isPickingPhoto ? 'Opening photos...' : 'Choose a photo',
-                    ),
-                  ),
-                  OutlinedButton.icon(
-                    key: const ValueKey('capture-with-camera'),
-                    onPressed: _isPickingPhoto ? null : _capturePhoto,
-                    icon: const Icon(Icons.camera_alt_outlined),
-                    label: const Text('Capture with camera'),
-                  ),
-                ],
-              )
-            else
-              _buildSelectedPhoto(),
-          ],
+          ),
         ),
       ),
       actions: [
@@ -1674,10 +1627,7 @@ class _NewReportDialogState extends State<_NewReportDialog> {
           onPressed: () => Navigator.of(context).pop(),
           child: const Text('Cancel'),
         ),
-        FilledButton(
-          onPressed: _submit,
-          child: const Text('Submit report'),
-        ),
+        FilledButton(onPressed: _submit, child: const Text('Submit report')),
       ],
     );
   }

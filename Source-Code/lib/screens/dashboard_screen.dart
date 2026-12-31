@@ -23,9 +23,8 @@ class DashboardScreen extends StatelessWidget {
             onNotifications: () {
               Navigator.of(context).push(
                 MaterialPageRoute<void>(
-                  builder: (_) => const NotificationCenterScreen(
-                    role: UserRole.citizen,
-                  ),
+                  builder: (_) =>
+                      const NotificationCenterScreen(role: UserRole.citizen),
                 ),
               );
             },
@@ -54,9 +53,14 @@ class DashboardScreen extends StatelessWidget {
             },
           ),
           const SizedBox(height: AppSpacing.xLarge),
-          Text('Recent activity', style: Theme.of(context).textTheme.titleMedium),
+          Text(
+            'Recent activity',
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
           const SizedBox(height: AppSpacing.medium),
-          ...SignalSyncDummyData.devices.take(3).map(
+          ...SignalSyncDummyData.devices
+              .take(3)
+              .map(
                 (device) => Padding(
                   padding: const EdgeInsets.only(bottom: AppSpacing.small),
                   child: DeviceListTile(device: device),
@@ -67,11 +71,9 @@ class DashboardScreen extends StatelessWidget {
     );
   }
 }
+
 class _Header extends StatelessWidget {
-  const _Header({
-    required this.colors,
-    required this.onNotifications,
-  });
+  const _Header({required this.colors, required this.onNotifications});
 
   final ColorScheme colors;
   final VoidCallback onNotifications;
@@ -84,11 +86,15 @@ class _Header extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('SignalSync', style: Theme.of(context).textTheme.headlineSmall),
+              Text(
+                'SignalSync',
+                style: Theme.of(context).textTheme.headlineSmall,
+              ),
               const SizedBox(height: AppSpacing.xSmall),
               Text(
                 'Public safety network',
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: colors.onSurfaceVariant),
+                style: Theme.of(context).textTheme.bodyMedium
+                    ?.copyWith(color: colors.onSurfaceVariant),
               ),
             ],
           ),
@@ -132,6 +138,7 @@ class _Header extends StatelessWidget {
     );
   }
 }
+
 class _NetworkCard extends StatelessWidget {
   const _NetworkCard();
 
@@ -154,7 +161,11 @@ class _NetworkCard extends StatelessWidget {
         children: [
           const Row(
             children: [
-              Icon(Icons.health_and_safety_outlined, color: Colors.white, size: 18),
+              Icon(
+                Icons.health_and_safety_outlined,
+                color: Colors.white,
+                size: 18,
+              ),
               SizedBox(width: AppSpacing.small),
               Text(
                 'NETWORK STATUS',
@@ -169,10 +180,17 @@ class _NetworkCard extends StatelessWidget {
           const Spacer(),
           const Text(
             'Monitoring',
-            style: TextStyle(color: Colors.white, fontSize: 30, fontWeight: FontWeight.w700),
+            style: TextStyle(
+              color: Colors.white,
+              fontSize: 30,
+              fontWeight: FontWeight.w700,
+            ),
           ),
           const SizedBox(height: AppSpacing.xSmall),
-          const Text('3 of 4 devices online', style: TextStyle(color: Colors.white70)),
+          const Text(
+            '3 of 4 devices online',
+            style: TextStyle(color: Colors.white70),
+          ),
           const SizedBox(height: AppSpacing.medium),
           ClipRRect(
             borderRadius: BorderRadius.circular(99),
@@ -205,15 +223,26 @@ class _SignalCard extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Average signal', style: Theme.of(context).textTheme.titleSmall?.copyWith(color: colors.onSurfaceVariant)),
+              Text(
+                'Average signal',
+                style: Theme.of(context).textTheme.titleSmall
+                    ?.copyWith(color: colors.onSurfaceVariant),
+              ),
               const Spacer(),
               Row(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
-                  Text('-54', style: Theme.of(context).textTheme.displaySmall?.copyWith(fontWeight: FontWeight.w800)),
+                  Text(
+                    '-54',
+                    style: Theme.of(context).textTheme.displaySmall
+                        ?.copyWith(fontWeight: FontWeight.w800),
+                  ),
                   const Padding(
                     padding: EdgeInsets.only(bottom: 8, left: 4),
-                    child: Text('dBm', style: TextStyle(fontWeight: FontWeight.w700)),
+                    child: Text(
+                      'dBm',
+                      style: TextStyle(fontWeight: FontWeight.w700),
+                    ),
                   ),
                 ],
               ),
@@ -222,12 +251,27 @@ class _SignalCard extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: List.generate(12, (index) {
-                  const heights = [38.0, 48.0, 52.0, 44.0, 58.0, 64.0, 56.0, 72.0, 68.0, 76.0, 82.0, 88.0];
+                  const heights = [
+                    38.0,
+                    48.0,
+                    52.0,
+                    44.0,
+                    58.0,
+                    64.0,
+                    56.0,
+                    72.0,
+                    68.0,
+                    76.0,
+                    82.0,
+                    88.0,
+                  ];
                   return Container(
                     width: 8,
                     height: heights[index],
                     decoration: BoxDecoration(
-                      color: index > 8 ? colors.primary : colors.primaryContainer,
+                      color: index > 8
+                          ? colors.primary
+                          : colors.primaryContainer,
                       borderRadius: BorderRadius.circular(99),
                     ),
                   );

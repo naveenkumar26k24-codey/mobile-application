@@ -98,7 +98,7 @@ class TrafficAuthorityDashboardScreen extends StatelessWidget {
                       crossAxisCount: columns,
                       mainAxisSpacing: AppSpacing.medium,
                       crossAxisSpacing: AppSpacing.medium,
-                      childAspectRatio: columns == 4 ? 1.65 : 1.3,
+                      childAspectRatio: columns == 4 ? 1.35 : 1.15,
                     ),
                     itemBuilder: (context, index) {
                       final metric = metrics[index];
@@ -172,10 +172,7 @@ class _AuthorityMetric {
 }
 
 class _AuthorityMetricCard extends StatelessWidget {
-  const _AuthorityMetricCard({
-    super.key,
-    required this.metric,
-  });
+  const _AuthorityMetricCard({super.key, required this.metric});
 
   final _AuthorityMetric metric;
 
@@ -202,19 +199,17 @@ class _AuthorityMetricCard extends StatelessWidget {
             const Spacer(),
             Text(
               '${metric.value}',
-              style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                    fontSize: 27,
-                    fontWeight: FontWeight.w800,
-                  ),
+              style: Theme.of(context).textTheme.headlineSmall
+                  ?.copyWith(fontSize: 27, fontWeight: FontWeight.w800),
             ),
             Text(
               metric.label,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
-                    fontWeight: FontWeight.w600,
-                  ),
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+                fontWeight: FontWeight.w600,
+              ),
             ),
           ],
         ),
@@ -255,16 +250,15 @@ class _AuthorityWelcomeCard extends StatelessWidget {
                 Text(
                   'Safer intersections start with clear action.',
                   style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        color: Colors.white,
-                        fontWeight: FontWeight.w800,
-                      ),
+                    color: Colors.white,
+                    fontWeight: FontWeight.w800,
+                  ),
                 ),
                 const SizedBox(height: AppSpacing.xSmall),
                 Text(
                   '$total sample reports are included in this operations overview.',
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: Colors.white.withValues(alpha: 0.86),
-                      ),
+                  style: Theme.of(context).textTheme.bodySmall
+                      ?.copyWith(color: Colors.white.withValues(alpha: 0.86)),
                 ),
               ],
             ),
@@ -302,17 +296,14 @@ class _SectionHeading extends StatelessWidget {
               Text(
                 subtitle,
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: Theme.of(context).colorScheme.onSurfaceVariant,
-                    ),
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
               ),
             ],
           ),
         ),
         if (actionLabel != null && onAction != null)
-          TextButton(
-            onPressed: onAction,
-            child: Text(actionLabel!),
-          ),
+          TextButton(onPressed: onAction, child: Text(actionLabel!)),
       ],
     );
   }
@@ -326,9 +317,9 @@ class _MonthlyReportChart extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    final maxCount = values.map((value) => value.count).reduce(
-          (first, second) => first > second ? first : second,
-        );
+    final maxCount = values
+        .map((value) => value.count)
+        .reduce((first, second) => first > second ? first : second);
 
     return Card(
       margin: EdgeInsets.zero,
@@ -344,9 +335,8 @@ class _MonthlyReportChart extends StatelessWidget {
             const SizedBox(height: AppSpacing.xSmall),
             Text(
               'Reports received over six months',
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: colors.onSurfaceVariant,
-                  ),
+              style: Theme.of(context).textTheme.bodySmall
+                  ?.copyWith(color: colors.onSurfaceVariant),
             ),
             const SizedBox(height: AppSpacing.large),
             SizedBox(
@@ -365,8 +355,9 @@ class _MonthlyReportChart extends StatelessWidget {
                                 alignment: Alignment.topCenter,
                                 child: Divider(
                                   height: 1,
-                                  color: colors.outlineVariant
-                                      .withValues(alpha: 0.65),
+                                  color: colors.outlineVariant.withValues(
+                                    alpha: 0.65,
+                                  ),
                                 ),
                               ),
                             ),
@@ -397,12 +388,13 @@ class _MonthlyReportChart extends StatelessWidget {
                                       decoration: BoxDecoration(
                                         color: index == values.length - 1
                                             ? colors.secondary
-                                            : colors.primary
-                                                .withValues(alpha: 0.62),
+                                            : colors.primary.withValues(
+                                                alpha: 0.62,
+                                              ),
                                         borderRadius:
                                             const BorderRadius.vertical(
-                                          top: Radius.circular(6),
-                                        ),
+                                              top: Radius.circular(6),
+                                            ),
                                       ),
                                     ),
                                   ],
@@ -421,10 +413,8 @@ class _MonthlyReportChart extends StatelessWidget {
                           child: Text(
                             value.month,
                             textAlign: TextAlign.center,
-                            style:
-                                Theme.of(context).textTheme.labelSmall?.copyWith(
-                                      color: colors.onSurfaceVariant,
-                                    ),
+                            style: Theme.of(context).textTheme.labelSmall
+                                ?.copyWith(color: colors.onSurfaceVariant),
                           ),
                         ),
                     ],
@@ -446,8 +436,9 @@ class _ReportStatusChart extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final maxCount =
-        values.map((value) => value.count).reduce((a, b) => a > b ? a : b);
+    final maxCount = values
+        .map((value) => value.count)
+        .reduce((a, b) => a > b ? a : b);
 
     return Card(
       margin: EdgeInsets.zero,
@@ -464,15 +455,12 @@ class _ReportStatusChart extends StatelessWidget {
             Text(
               'Current sample reports by stage',
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
-                  ),
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
             ),
             const SizedBox(height: AppSpacing.medium),
             for (final item in values)
-              _StatusDistributionRow(
-                item: item,
-                maximum: maxCount,
-              ),
+              _StatusDistributionRow(item: item, maximum: maxCount),
           ],
         ),
       ),
@@ -481,10 +469,7 @@ class _ReportStatusChart extends StatelessWidget {
 }
 
 class _StatusDistributionRow extends StatelessWidget {
-  const _StatusDistributionRow({
-    required this.item,
-    required this.maximum,
-  });
+  const _StatusDistributionRow({required this.item, required this.maximum});
 
   final AuthorityStatusCount item;
   final int maximum;
@@ -507,9 +492,8 @@ class _StatusDistributionRow extends StatelessWidget {
               ),
               Text(
                 '${item.count}',
-                style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                      fontWeight: FontWeight.w800,
-                    ),
+                style: Theme.of(context).textTheme.labelMedium
+                    ?.copyWith(fontWeight: FontWeight.w800),
               ),
             ],
           ),
@@ -579,9 +563,8 @@ class _RecentAuthorityReportTile extends StatelessWidget {
                       report.junctionName,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                            fontWeight: FontWeight.w600,
-                          ),
+                      style: Theme.of(context).textTheme.bodyMedium
+                          ?.copyWith(fontWeight: FontWeight.w600),
                     ),
                   ],
                 ),
@@ -593,9 +576,8 @@ class _RecentAuthorityReportTile extends StatelessWidget {
           const SizedBox(height: AppSpacing.small),
           Text(
             report.faultType,
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: colors.onSurfaceVariant,
-                ),
+            style: Theme.of(context).textTheme.bodySmall
+                ?.copyWith(color: colors.onSurfaceVariant),
           ),
           const SizedBox(height: AppSpacing.xSmall),
           Row(
@@ -609,17 +591,15 @@ class _RecentAuthorityReportTile extends StatelessWidget {
               Expanded(
                 child: Text(
                   report.district,
-                  style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                        color: colors.onSurfaceVariant,
-                      ),
+                  style: Theme.of(context).textTheme.labelSmall
+                      ?.copyWith(color: colors.onSurfaceVariant),
                 ),
               ),
               Text(
                 MaterialLocalizations.of(context)
                     .formatMediumDate(report.reportedAt),
-                style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                      color: colors.onSurfaceVariant,
-                    ),
+                style: Theme.of(context).textTheme.labelSmall
+                    ?.copyWith(color: colors.onSurfaceVariant),
               ),
             ],
           ),
