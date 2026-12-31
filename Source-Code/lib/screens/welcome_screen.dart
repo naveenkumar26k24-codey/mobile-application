@@ -67,7 +67,7 @@ class WelcomeScreen extends StatelessWidget {
                 const SizedBox(height: AppSpacing.small),
                 OutlinedButton(
                   onPressed: () {
-                    Navigator.of(context).pushNamed(AppRoutes.login);
+                    Navigator.of(context).pushNamed(AppRoutes.roles);
                   },
                   child: const Text('Log in'),
                 ),

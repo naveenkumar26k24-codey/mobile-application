@@ -3,7 +3,7 @@
 A frontend-only Flutter Android dashboard for monitoring connected devices and signal health.
 Its public-safety visual system pairs deep navy surfaces with clear teal status indicators and restrained amber alerts.
 It uses Material 3, responsive phone/tablet layouts, and light/dark/system themes.
-The app opens with an animated SignalSync splash, introduces citizen traffic-signal reporting, and explains how to submit and track a report before entering the dashboard.
+The app opens with an animated SignalSync splash, introduces citizen traffic-signal reporting, explains how to submit and track a report, and offers citizen, traffic authority, and maintenance team sign-in previews.
 It does not include authentication, backend services, database storage, or network integrations.
 
 ## Source structure

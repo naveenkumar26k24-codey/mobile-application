@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../models/user_role.dart';
+
 class AppRoute {
   const AppRoute({
     required this.path,
@@ -18,7 +20,10 @@ abstract final class AppRoutes {
   static const splash = '/';
   static const welcome = '/welcome';
   static const onboarding = '/onboarding';
-  static const login = '/login';
+  static const roles = '/roles';
+  static const citizenLogin = '/login/citizen';
+  static const authorityLogin = '/login/authority';
+  static const maintenanceLogin = '/login/maintenance';
   static const home = '/app';
   static const overview = '/overview';
   static const devices = '/devices';
@@ -55,5 +60,13 @@ abstract final class AppRoutes {
   static int indexFor(String? path) {
     final index = tabs.indexWhere((tab) => tab.path == path);
     return index < 0 ? 0 : index;
+  }
+
+  static String loginRouteFor(UserRole role) {
+    return switch (role) {
+      UserRole.citizen => citizenLogin,
+      UserRole.trafficAuthority => authorityLogin,
+      UserRole.maintenanceTeam => maintenanceLogin,
+    };
   }
 }

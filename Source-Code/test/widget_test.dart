@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:signalsync/app.dart';
+import 'package:signalsync/models/user_role.dart';
+import 'package:signalsync/routes/app_routes.dart';
 import 'package:signalsync/screens/app_shell.dart';
 import 'package:signalsync/theme/app_theme.dart';
 
@@ -11,6 +13,18 @@ void main() {
     expect(AppTheme.dark.colorScheme.brightness, Brightness.dark);
     expect(AppTheme.light.inputDecorationTheme.filled, isTrue);
     expect(AppTheme.light.cardTheme.shape, isNotNull);
+  });
+
+  test('each user role maps to its own sign-in route', () {
+    expect(AppRoutes.loginRouteFor(UserRole.citizen), AppRoutes.citizenLogin);
+    expect(
+      AppRoutes.loginRouteFor(UserRole.trafficAuthority),
+      AppRoutes.authorityLogin,
+    );
+    expect(
+      AppRoutes.loginRouteFor(UserRole.maintenanceTeam),
+      AppRoutes.maintenanceLogin,
+    );
   });
 
   testWidgets(
@@ -48,13 +62,23 @@ void main() {
     expect(find.text('Overview'), findsOneWidget);
   });
 
-  testWidgets('Welcome login button opens the local sign-in preview', (tester) async {
+  testWidgets('Role selection opens the selected role sign-in preview', (tester) async {
     await _pumpWelcomeScreen(tester);
     await tester.ensureVisible(find.text('Log in'));
     await tester.tap(find.text('Log in'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Welcome back'), findsOneWidget);
+    expect(find.text('Choose your role'), findsOneWidget);
+    expect(find.text('Citizen'), findsOneWidget);
+    expect(find.text('Traffic Authority'), findsOneWidget);
+    expect(find.text('Maintenance Team'), findsOneWidget);
+
+    await tester.tap(find.text('Traffic Authority'));
+    await tester.ensureVisible(find.text('Continue as Traffic Authority'));
+    await tester.tap(find.text('Continue as Traffic Authority'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Authority sign in'), findsOneWidget);
     expect(find.text('Email address'), findsOneWidget);
   });
 

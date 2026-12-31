@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
 
+import '../models/user_role.dart';
 import '../theme/app_spacing.dart';
 import '../widgets/signal_sync_logo.dart';
 
 class LoginScreen extends StatefulWidget {
-  const LoginScreen({super.key});
+  const LoginScreen({super.key, required this.role});
+
+  final UserRole role;
 
   @override
   State<LoginScreen> createState() => _LoginScreenState();
@@ -53,13 +56,13 @@ class _LoginScreenState extends State<LoginScreen> {
                 const Center(child: SignalSyncLogo(size: 68)),
                 const SizedBox(height: AppSpacing.xLarge),
                 Text(
-                  'Welcome back',
+                  widget.role.loginTitle,
                   style: Theme.of(context).textTheme.headlineSmall,
                   textAlign: TextAlign.center,
                 ),
                 const SizedBox(height: AppSpacing.small),
                 Text(
-                  'Sign in to review your saved traffic-signal reports.',
+                  widget.role.description,
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                         color: colors.onSurfaceVariant,
                       ),
@@ -127,12 +130,16 @@ class _LoginScreenState extends State<LoginScreen> {
                           child: const Text('Sign in'),
                         ),
                       ),
+                      TextButton(
+                        onPressed: () => Navigator.of(context).pop(),
+                        child: const Text('Change role'),
+                      ),
                     ],
                   ),
                 ),
                 const SizedBox(height: AppSpacing.large),
                 Text(
-                  'This prototype does not connect to an account service.',
+                  'This ${widget.role.label.toLowerCase()} sign-in preview does not connect to an account service.',
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
                         color: colors.onSurfaceVariant,
                       ),
