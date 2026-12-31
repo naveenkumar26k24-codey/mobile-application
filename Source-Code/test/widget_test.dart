@@ -2,12 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:signalsync/app.dart';
+import 'package:signalsync/data/maintenance_dummy_data.dart';
 import 'package:signalsync/models/user_role.dart';
 import 'package:signalsync/routes/app_routes.dart';
 import 'package:signalsync/screens/app_shell.dart';
 import 'package:signalsync/screens/citizen_dashboard_screen.dart';
 import 'package:signalsync/screens/login_screen.dart';
 import 'package:signalsync/screens/maintenance_dashboard_screen.dart';
+import 'package:signalsync/screens/maintenance_repair_update_screen.dart';
 import 'package:signalsync/screens/registration_screen.dart';
 import 'package:signalsync/screens/traffic_authority_dashboard_screen.dart';
 import 'package:signalsync/screens/traffic_authority_reports_screen.dart';
@@ -428,6 +430,47 @@ void main() {
       find.textContaining('No maps app was opened and GPS was not accessed.'),
       findsOneWidget,
     );
+  });
+
+  testWidgets('Repair update confirms resolution using demo-only interactions', (tester) async {
+    tester.view.physicalSize = const Size(800, 1200);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: MaintenanceRepairUpdateScreen(
+          task: MaintenanceDummyData.tasks.first,
+        ),
+      ),
+    );
+
+    expect(find.byKey(const ValueKey('repair-status-dropdown')), findsOneWidget);
+    expect(find.byKey(const ValueKey('repair-notes-field')), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('authority-report-photo-after-MT-4108')),
+      findsOneWidget,
+    );
+    await tester.enterText(
+      find.byKey(const ValueKey('repair-notes-field')),
+      'Replaced controller relay and tested all signal phases.',
+    );
+    await tester.tap(find.byKey(const ValueKey('repair-status-dropdown')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Resolved').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('repair-update-submit')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Confirm repair completion?'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('repair-update-confirm')));
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Repair completion confirmed for this demo only.'),
+      findsOneWidget,
+    );
+    expect(find.text('Completion confirmed'), findsOneWidget);
   });
 
   testWidgets('Citizen dashboard provides reporting, tracking, alerts, and profile tabs', (tester) async {

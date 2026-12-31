@@ -4,6 +4,7 @@ import '../models/maintenance_task.dart';
 import '../theme/app_spacing.dart';
 import '../theme/app_theme.dart';
 import '../widgets/authority_report_photo_preview.dart';
+import 'maintenance_repair_update_screen.dart';
 
 class MaintenanceTaskDetailScreen extends StatelessWidget {
   const MaintenanceTaskDetailScreen({
@@ -176,14 +177,35 @@ class MaintenanceTaskDetailScreen extends StatelessWidget {
                     AppSpacing.xLarge,
                     AppSpacing.medium,
                   ),
-                  child: SizedBox(
-                    width: double.infinity,
-                    child: FilledButton.icon(
-                      key: const ValueKey('maintenance-navigation-preview'),
-                      onPressed: () => _showNavigationPreview(context),
-                      icon: const Icon(Icons.navigation_rounded),
-                      label: const Text('Navigate to location'),
-                    ),
+                  child: Column(
+                    children: [
+                      SizedBox(
+                        width: double.infinity,
+                        child: FilledButton.icon(
+                          key: const ValueKey('maintenance-repair-update'),
+                          onPressed: () {
+                            Navigator.of(context).push(
+                              MaterialPageRoute<void>(
+                                builder: (_) =>
+                                    MaintenanceRepairUpdateScreen(task: task),
+                              ),
+                            );
+                          },
+                          icon: const Icon(Icons.edit_note_rounded),
+                          label: const Text('Update repair'),
+                        ),
+                      ),
+                      const SizedBox(height: AppSpacing.small),
+                      SizedBox(
+                        width: double.infinity,
+                        child: OutlinedButton.icon(
+                          key: const ValueKey('maintenance-navigation-preview'),
+                          onPressed: () => _showNavigationPreview(context),
+                          icon: const Icon(Icons.navigation_rounded),
+                          label: const Text('Navigate to location'),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ],
