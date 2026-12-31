@@ -24,17 +24,25 @@ extension CitizenReportStatusDetails on CitizenReportStatus {
 class CitizenReport {
   const CitizenReport({
     required this.id,
+    required this.junctionName,
+    required this.signalId,
     required this.location,
     required this.issue,
     required this.details,
+    required this.reportedAt,
+    this.photoName,
     required this.status,
     required this.lastUpdated,
   });
 
   final String id;
+  final String junctionName;
+  final String signalId;
   final String location;
   final String issue;
   final String details;
+  final DateTime reportedAt;
+  final String? photoName;
   final CitizenReportStatus status;
   final String lastUpdated;
 }

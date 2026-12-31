@@ -127,6 +127,43 @@ void main() {
     expect(find.text('My profile'), findsOneWidget);
   });
 
+  testWidgets('Traffic signal report validates required details', (tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(home: CitizenDashboardScreen()),
+    );
+    await tester.ensureVisible(find.text('Report a traffic signal'));
+    await tester.tap(find.text('Report a traffic signal').first);
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Submit report'));
+    await tester.tap(find.text('Submit report'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Enter the junction name.'), findsOneWidget);
+    expect(find.text('Enter the signal ID.'), findsOneWidget);
+    expect(find.text('Choose a fault type.'), findsOneWidget);
+    expect(find.text('Describe the signal fault.'), findsOneWidget);
+    expect(find.text('Enter the signal location.'), findsOneWidget);
+  });
+
+  testWidgets('Signal report description requires useful detail', (tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(home: CitizenDashboardScreen()),
+    );
+    await tester.ensureVisible(find.text('Report a traffic signal'));
+    await tester.tap(find.text('Report a traffic signal').first);
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.byKey(const ValueKey('report-description')));
+    await tester.enterText(
+      find.byKey(const ValueKey('report-description')),
+      'Broken',
+    );
+    await tester.ensureVisible(find.text('Submit report'));
+    await tester.tap(find.text('Submit report'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Add at least 10 characters of detail.'), findsOneWidget);
+  });
+
   testWidgets('Citizen can add a local demo report from the dashboard', (tester) async {
     await tester.pumpWidget(
       const MaterialApp(home: CitizenDashboardScreen()),
@@ -135,20 +172,39 @@ void main() {
     await tester.tap(find.text('Report a traffic signal').first);
     await tester.pumpAndSettle();
 
+    await tester.ensureVisible(find.byKey(const ValueKey('report-junction')));
+    await tester.enterText(
+      find.byKey(const ValueKey('report-junction')),
+      'Cedar Avenue & 2nd Street',
+    );
+    await tester.ensureVisible(find.byKey(const ValueKey('report-signal-id')));
+    await tester.enterText(
+      find.byKey(const ValueKey('report-signal-id')),
+      'SIG-2340',
+    );
+    await tester.ensureVisible(find.byKey(const ValueKey('report-description')));
+    await tester.enterText(
+      find.byKey(const ValueKey('report-description')),
+      'The westbound signal stays red after the crossing clears.',
+    );
+    expect(find.text('Photo evidence (optional)'), findsOneWidget);
+    expect(find.text('Choose a photo'), findsOneWidget);
+    expect(find.text('Date of fault'), findsOneWidget);
+    await tester.ensureVisible(find.byKey(const ValueKey('report-location')));
     await tester.enterText(
       find.byKey(const ValueKey('report-location')),
-      'Cedar Avenue & 2nd Street',
+      'North district near Cedar Avenue',
     );
     await tester.ensureVisible(find.byKey(const ValueKey('report-issue-type')));
     await tester.tap(find.byKey(const ValueKey('report-issue-type')));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Signal light not working').last);
     await tester.pumpAndSettle();
-    await tester.ensureVisible(find.text('Submit demo report'));
-    await tester.tap(find.text('Submit demo report'));
+    await tester.ensureVisible(find.text('Submit report'));
+    await tester.tap(find.text('Submit report'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Report added'), findsOneWidget);
+    expect(find.text('Report submitted (demo)'), findsOneWidget);
     expect(
       find.descendant(
         of: find.byType(AlertDialog),
@@ -160,7 +216,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Reports'));
     await tester.pumpAndSettle();
-    expect(find.text('Cedar Avenue & 2nd Street'), findsOneWidget);
+    expect(find.text('North district near Cedar Avenue'), findsOneWidget);
   });
 
   testWidgets('Citizen registration validates required fields', (tester) async {

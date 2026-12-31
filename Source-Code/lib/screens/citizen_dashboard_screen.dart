@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:image_picker/image_picker.dart';
 
 import '../data/citizen_dummy_data.dart';
 import '../models/citizen_report.dart';
@@ -51,9 +53,9 @@ class _CitizenDashboardScreenState extends State<CitizenDashboardScreen> {
       context: context,
       builder: (dialogContext) => AlertDialog(
         icon: const Icon(Icons.check_circle_outline),
-        title: const Text('Report added'),
+        title: const Text('Report submitted (demo)'),
         content: Text(
-          '${report.id} is now in your demo reports. No report was sent to a service.',
+          '${report.id} was added to your local demo list. No report or photo was uploaded or sent to a service.',
         ),
         actions: [
           FilledButton(
@@ -522,6 +524,12 @@ class _TrackingCard extends StatelessWidget {
             const SizedBox(height: AppSpacing.xSmall),
             Text(report.issue, style: Theme.of(context).textTheme.bodyLarge),
             Text(
+              '${report.junctionName}  •  Signal ${report.signalId}',
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: colors.onSurfaceVariant,
+                  ),
+            ),
+            Text(
               report.location,
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
                     color: colors.onSurfaceVariant,
@@ -838,14 +846,36 @@ class _ReportCard extends StatelessWidget {
                     ),
                     const SizedBox(height: AppSpacing.xSmall),
                     Text(
+                      report.junctionName,
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                            color: colors.onSurfaceVariant,
+                          ),
+                    ),
+                    Text(
                       report.location,
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
                             color: colors.onSurfaceVariant,
                           ),
                     ),
+                    if (report.details.isNotEmpty)
+                      Text(
+                        report.details,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                              color: colors.onSurfaceVariant,
+                            ),
+                      ),
                     const SizedBox(height: AppSpacing.small),
                     Text(
-                      '${report.id}  •  ${report.lastUpdated}',
+                      '${report.id}  •  Signal ${report.signalId}',
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                            color: colors.onSurfaceVariant,
+                          ),
+                    ),
+                    Text(
+                      'Reported ${MaterialLocalizations.of(context).formatMediumDate(report.reportedAt)}'
+                      '${report.photoName == null ? '' : '  •  Photo attached'}',
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
                             color: colors.onSurfaceVariant,
                           ),
@@ -999,9 +1029,15 @@ class _NewReportDialog extends StatefulWidget {
 
 class _NewReportDialogState extends State<_NewReportDialog> {
   final _formKey = GlobalKey<FormState>();
+  final _junctionController = TextEditingController();
+  final _signalIdController = TextEditingController();
+  final _descriptionController = TextEditingController();
   final _locationController = TextEditingController();
-  final _detailsController = TextEditingController();
+  final _imagePicker = ImagePicker();
   String? _selectedIssue;
+  DateTime _reportedAt = DateUtils.dateOnly(DateTime.now());
+  XFile? _selectedPhoto;
+  bool _isPickingPhoto = false;
 
   static const _issueTypes = [
     'Signal light not working',
@@ -1012,9 +1048,39 @@ class _NewReportDialogState extends State<_NewReportDialog> {
 
   @override
   void dispose() {
+    _junctionController.dispose();
+    _signalIdController.dispose();
+    _descriptionController.dispose();
     _locationController.dispose();
-    _detailsController.dispose();
     super.dispose();
+  }
+
+  Future<void> _selectPhoto() async {
+    if (_isPickingPhoto) return;
+    setState(() => _isPickingPhoto = true);
+    try {
+      final photo = await _imagePicker.pickImage(
+        source: ImageSource.gallery,
+        imageQuality: 85,
+        maxWidth: 1600,
+      );
+      if (!mounted) return;
+      setState(() => _selectedPhoto = photo);
+    } on PlatformException catch (error) {
+      if (!mounted) return;
+      final message = error.message;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            message == null || message.isEmpty
+                ? 'Unable to open the photo library.'
+                : 'Unable to open the photo library: $message',
+          ),
+        ),
+      );
+    } finally {
+      if (mounted) setState(() => _isPickingPhoto = false);
+    }
   }
 
   void _submit() {
@@ -1025,9 +1091,13 @@ class _NewReportDialogState extends State<_NewReportDialog> {
     Navigator.of(context).pop(
       CitizenReport(
         id: widget.nextId,
+        junctionName: _junctionController.text.trim(),
+        signalId: _signalIdController.text.trim(),
         location: _locationController.text.trim(),
         issue: issue,
-        details: _detailsController.text.trim(),
+        details: _descriptionController.text.trim(),
+        reportedAt: _reportedAt,
+        photoName: _selectedPhoto?.name,
         status: CitizenReportStatus.received,
         lastUpdated: 'Just now',
       ),
@@ -1037,76 +1107,206 @@ class _NewReportDialogState extends State<_NewReportDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
+      scrollable: true,
       icon: const Icon(Icons.add_location_alt_outlined),
       title: const Text('Report a traffic signal'),
-      content: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 460, maxHeight: 420),
-        child: SingleChildScrollView(
-          child: Form(
-            key: _formKey,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Text(
-                  'Add the location and issue details. This is a local demo form.',
-                ),
-                const SizedBox(height: AppSpacing.large),
-                TextFormField(
-                  key: const ValueKey('report-location'),
-                  controller: _locationController,
-                  autofocus: true,
-                  textCapitalization: TextCapitalization.words,
-                  textInputAction: TextInputAction.next,
-                  decoration: const InputDecoration(
-                    labelText: 'Intersection or location',
-                    prefixIcon: Icon(Icons.location_on_outlined),
-                  ),
-                  validator: (value) {
-                    if (value == null || value.trim().isEmpty) {
-                      return 'Enter the signal location.';
-                    }
-                    return null;
-                  },
-                ),
-                const SizedBox(height: AppSpacing.medium),
-                DropdownButtonFormField<String>(
-                  key: const ValueKey('report-issue-type'),
-                  value: _selectedIssue,
-                  decoration: const InputDecoration(
-                    labelText: 'Issue type',
-                    prefixIcon: Icon(Icons.warning_amber_outlined),
-                  ),
-                  items: _issueTypes
-                      .map(
-                        (issue) => DropdownMenuItem(
-                          value: issue,
-                          child: Text(issue),
-                        ),
-                      )
-                      .toList(),
-                  onChanged: (value) {
-                    setState(() => _selectedIssue = value);
-                  },
-                  validator: (value) {
-                    if (value == null) return 'Choose an issue type.';
-                    return null;
-                  },
-                ),
-                const SizedBox(height: AppSpacing.medium),
-                TextFormField(
-                  controller: _detailsController,
-                  minLines: 2,
-                  maxLines: 3,
-                  textCapitalization: TextCapitalization.sentences,
-                  decoration: const InputDecoration(
-                    labelText: 'Additional details (optional)',
-                    alignLabelWithHint: true,
-                    prefixIcon: Icon(Icons.notes_rounded),
-                  ),
-                ),
-              ],
+      content: SizedBox(
+        width: 460,
+        child: Form(
+          key: _formKey,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+            const Text(
+              'Share clear details to help identify the signal. This report stays on this device.',
             ),
-          ),
+            const SizedBox(height: AppSpacing.large),
+            TextFormField(
+              key: const ValueKey('report-junction'),
+              controller: _junctionController,
+              textCapitalization: TextCapitalization.words,
+              textInputAction: TextInputAction.next,
+              decoration: const InputDecoration(
+                labelText: 'Junction name',
+                hintText: 'e.g. Oak Street & 5th Avenue',
+                prefixIcon: Icon(Icons.alt_route_rounded),
+                ),
+              validator: (value) {
+                if (value == null || value.trim().isEmpty) {
+                  return 'Enter the junction name.';
+                }
+                return null;
+              },
+            ),
+            const SizedBox(height: AppSpacing.medium),
+            TextFormField(
+              key: const ValueKey('report-signal-id'),
+              controller: _signalIdController,
+              textCapitalization: TextCapitalization.characters,
+              textInputAction: TextInputAction.next,
+              decoration: const InputDecoration(
+                labelText: 'Signal ID',
+                hintText: 'e.g. SIG-1042',
+                prefixIcon: Icon(Icons.tag_rounded),
+                ),
+              validator: (value) {
+                if (value == null || value.trim().isEmpty) {
+                  return 'Enter the signal ID.';
+                }
+                return null;
+              },
+            ),
+            const SizedBox(height: AppSpacing.medium),
+            DropdownButtonFormField<String>(
+              key: const ValueKey('report-issue-type'),
+              value: _selectedIssue,
+              decoration: const InputDecoration(
+                labelText: 'Fault type',
+                prefixIcon: Icon(Icons.warning_amber_outlined),
+                ),
+              items: _issueTypes
+                  .map(
+                    (issue) => DropdownMenuItem(
+                      value: issue,
+                      child: Text(issue),
+                    ),
+                  )
+                  .toList(),
+              onChanged: (value) {
+                setState(() => _selectedIssue = value);
+              },
+              validator: (value) {
+                if (value == null) return 'Choose a fault type.';
+                return null;
+              },
+            ),
+            const SizedBox(height: AppSpacing.medium),
+            TextFormField(
+              key: const ValueKey('report-description'),
+              controller: _descriptionController,
+              minLines: 2,
+              maxLines: 4,
+              maxLength: 500,
+              textCapitalization: TextCapitalization.sentences,
+              decoration: const InputDecoration(
+                labelText: 'Description',
+                hintText: 'Describe what is wrong with the signal.',
+                alignLabelWithHint: true,
+                prefixIcon: Icon(Icons.notes_rounded),
+              ),
+              validator: (value) {
+                if (value == null || value.trim().isEmpty) {
+                  return 'Describe the signal fault.';
+                }
+                if (value.trim().length < 10) {
+                  return 'Add at least 10 characters of detail.';
+                }
+                return null;
+              },
+            ),
+            const SizedBox(height: AppSpacing.medium),
+            FormField<DateTime>(
+              initialValue: _reportedAt,
+              validator: (value) {
+                if (value == null) return 'Select the date of the fault.';
+                return null;
+              },
+              builder: (fieldState) => InputDecorator(
+                decoration: InputDecoration(
+                  labelText: 'Date of fault',
+                  errorText: fieldState.errorText,
+                  prefixIcon: const Icon(Icons.calendar_today_outlined),
+                  ),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        MaterialLocalizations.of(context).formatMediumDate(
+                          fieldState.value ?? _reportedAt,
+                        ),
+                        ),
+                    ),
+                    IconButton(
+                      key: const ValueKey('report-date'),
+                      tooltip: 'Choose date',
+                      onPressed: () async {
+                        final today = DateUtils.dateOnly(DateTime.now());
+                        final selectedDate = await showDatePicker(
+                          context: context,
+                          initialDate: fieldState.value ?? today,
+                          firstDate: DateTime(2000),
+                          lastDate: today,
+                        );
+                        if (selectedDate == null) return;
+                        fieldState.didChange(selectedDate);
+                        setState(() => _reportedAt = selectedDate);
+                      },
+                      icon: const Icon(Icons.edit_calendar_outlined),
+                    ),
+                  ],
+                  ),
+                ),
+            ),
+            const SizedBox(height: AppSpacing.medium),
+            TextFormField(
+              key: const ValueKey('report-location'),
+              controller: _locationController,
+              textCapitalization: TextCapitalization.words,
+              textInputAction: TextInputAction.done,
+              decoration: const InputDecoration(
+                labelText: 'Location',
+                hintText: 'Street address or nearby landmark',
+                prefixIcon: Icon(Icons.location_on_outlined),
+                ),
+              validator: (value) {
+                if (value == null || value.trim().isEmpty) {
+                  return 'Enter the signal location.';
+                }
+                return null;
+              },
+            ),
+            const SizedBox(height: AppSpacing.medium),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: Text(
+                'Photo evidence (optional)',
+                style: Theme.of(context).textTheme.labelLarge,
+              ),
+            ),
+            const SizedBox(height: AppSpacing.xSmall),
+            if (_selectedPhoto == null)
+              OutlinedButton.icon(
+                key: const ValueKey('report-photo'),
+                onPressed: _isPickingPhoto ? null : _selectPhoto,
+                icon: _isPickingPhoto
+                    ? const SizedBox(
+                        width: 18,
+                        height: 18,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : const Icon(Icons.add_a_photo_outlined),
+                label: Text(
+                  _isPickingPhoto ? 'Opening photos...' : 'Choose a photo',
+                ),
+              )
+            else
+              Card(
+                child: ListTile(
+                  leading: const Icon(Icons.image_outlined),
+                  title: Text(
+                    _selectedPhoto!.name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    ),
+                  subtitle: const Text('Selected on this device'),
+                  trailing: IconButton(
+                    tooltip: 'Remove photo',
+                    onPressed: () => setState(() => _selectedPhoto = null),
+                    icon: const Icon(Icons.close_rounded),
+                  ),
+                  ),
+              ),
+          ],
         ),
       ),
       actions: [
@@ -1116,7 +1316,7 @@ class _NewReportDialogState extends State<_NewReportDialog> {
         ),
         FilledButton(
           onPressed: _submit,
-          child: const Text('Submit demo report'),
+          child: const Text('Submit report'),
         ),
       ],
     );
