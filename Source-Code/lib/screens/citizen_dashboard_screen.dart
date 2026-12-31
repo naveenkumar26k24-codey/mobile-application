@@ -6,6 +6,7 @@ import '../data/citizen_dummy_data.dart';
 import '../models/citizen_report.dart';
 import '../theme/app_spacing.dart';
 import '../theme/app_theme.dart';
+import 'camera_capture_screen.dart';
 
 class CitizenDashboardScreen extends StatefulWidget {
   const CitizenDashboardScreen({super.key});
@@ -1037,6 +1038,7 @@ class _NewReportDialogState extends State<_NewReportDialog> {
   String? _selectedIssue;
   DateTime _reportedAt = DateUtils.dateOnly(DateTime.now());
   XFile? _selectedPhoto;
+  String? _capturedDemoPhotoName;
   bool _isPickingPhoto = false;
 
   static const _issueTypes = [
@@ -1065,7 +1067,10 @@ class _NewReportDialogState extends State<_NewReportDialog> {
         maxWidth: 1600,
       );
       if (!mounted) return;
-      setState(() => _selectedPhoto = photo);
+      setState(() {
+        _selectedPhoto = photo;
+        _capturedDemoPhotoName = null;
+      });
     } on PlatformException catch (error) {
       if (!mounted) return;
       final message = error.message;
@@ -1083,6 +1088,19 @@ class _NewReportDialogState extends State<_NewReportDialog> {
     }
   }
 
+  Future<void> _capturePhoto() async {
+    final photoName = await Navigator.of(context).push<String>(
+      MaterialPageRoute(
+        builder: (_) => const CameraCaptureScreen(),
+      ),
+    );
+    if (photoName == null || !mounted) return;
+    setState(() {
+      _selectedPhoto = null;
+      _capturedDemoPhotoName = photoName;
+    });
+  }
+
   void _submit() {
     if (!(_formKey.currentState?.validate() ?? false)) return;
     final issue = _selectedIssue;
@@ -1097,7 +1115,7 @@ class _NewReportDialogState extends State<_NewReportDialog> {
         issue: issue,
         details: _descriptionController.text.trim(),
         reportedAt: _reportedAt,
-        photoName: _selectedPhoto?.name,
+        photoName: _selectedPhoto?.name ?? _capturedDemoPhotoName,
         status: CitizenReportStatus.received,
         lastUpdated: 'Just now',
       ),
@@ -1274,37 +1292,58 @@ class _NewReportDialogState extends State<_NewReportDialog> {
               ),
             ),
             const SizedBox(height: AppSpacing.xSmall),
-            if (_selectedPhoto == null)
-              OutlinedButton.icon(
-                key: const ValueKey('report-photo'),
-                onPressed: _isPickingPhoto ? null : _selectPhoto,
-                icon: _isPickingPhoto
-                    ? const SizedBox(
-                        width: 18,
-                        height: 18,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
-                    : const Icon(Icons.add_a_photo_outlined),
-                label: Text(
-                  _isPickingPhoto ? 'Opening photos...' : 'Choose a photo',
-                ),
+            if (_selectedPhoto == null && _capturedDemoPhotoName == null)
+              Wrap(
+                spacing: AppSpacing.small,
+                runSpacing: AppSpacing.small,
+                children: [
+                  OutlinedButton.icon(
+                    key: const ValueKey('report-photo'),
+                    onPressed: _isPickingPhoto ? null : _selectPhoto,
+                    icon: _isPickingPhoto
+                        ? const SizedBox(
+                            width: 18,
+                            height: 18,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : const Icon(Icons.photo_library_outlined),
+                    label: Text(
+                      _isPickingPhoto ? 'Opening photos...' : 'Choose a photo',
+                    ),
+                  ),
+                  OutlinedButton.icon(
+                    key: const ValueKey('capture-with-camera'),
+                    onPressed: _isPickingPhoto ? null : _capturePhoto,
+                    icon: const Icon(Icons.camera_alt_outlined),
+                    label: const Text('Capture with camera'),
+                  ),
+                ],
               )
             else
               Card(
                 child: ListTile(
                   leading: const Icon(Icons.image_outlined),
                   title: Text(
-                    _selectedPhoto!.name,
+                    _selectedPhoto?.name ?? _capturedDemoPhotoName!,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    ),
-                  subtitle: const Text('Selected on this device'),
+                  ),
+                  subtitle: Text(
+                    _capturedDemoPhotoName == null
+                        ? 'Selected from gallery on this device'
+                        : 'Captured in the demo camera',
+                  ),
                   trailing: IconButton(
                     tooltip: 'Remove photo',
-                    onPressed: () => setState(() => _selectedPhoto = null),
+                    onPressed: () {
+                      setState(() {
+                        _selectedPhoto = null;
+                        _capturedDemoPhotoName = null;
+                      });
+                    },
                     icon: const Icon(Icons.close_rounded),
                   ),
-                  ),
+                ),
               ),
           ],
         ),

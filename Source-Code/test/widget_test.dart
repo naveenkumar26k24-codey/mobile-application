@@ -200,6 +200,26 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Signal light not working').last);
     await tester.pumpAndSettle();
+    await tester.ensureVisible(find.byKey(const ValueKey('capture-with-camera')));
+    await tester.tap(find.byKey(const ValueKey('capture-with-camera')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('DEMO CAMERA'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('capture-photo')));
+    await tester.pumpAndSettle();
+    expect(find.text('CAPTURED PREVIEW'), findsOneWidget);
+    expect(find.text('Retake'), findsOneWidget);
+    expect(find.text('Confirm photo'), findsOneWidget);
+
+    await tester.tap(find.text('Retake'));
+    await tester.pumpAndSettle();
+    expect(find.text('Capture photo'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('capture-photo')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Confirm photo'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('traffic-signal-demo-capture.jpg'), findsOneWidget);
     await tester.ensureVisible(find.text('Submit report'));
     await tester.tap(find.text('Submit report'));
     await tester.pumpAndSettle();
