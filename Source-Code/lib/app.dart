@@ -9,6 +9,7 @@ import 'screens/onboarding_screen.dart';
 import 'screens/registration_screen.dart';
 import 'screens/role_selection_screen.dart';
 import 'screens/splash_screen.dart';
+import 'screens/traffic_authority_dashboard_screen.dart';
 import 'screens/welcome_screen.dart';
 import 'theme/app_theme.dart';
 
@@ -32,6 +33,8 @@ class SignalSyncApp extends StatelessWidget {
         AppRoutes.citizenRegistration: (_) => const RegistrationScreen(),
         AppRoutes.citizenDashboard: (_) => const CitizenDashboardScreen(),
         AppRoutes.authorityLogin: (_) => const LoginScreen(role: UserRole.trafficAuthority),
+        AppRoutes.authorityDashboard: (_) =>
+            const TrafficAuthorityDashboardScreen(),
         AppRoutes.maintenanceLogin: (_) => const LoginScreen(role: UserRole.maintenanceTeam),
         AppRoutes.home: (_) => const SignalSyncShell(),
       },

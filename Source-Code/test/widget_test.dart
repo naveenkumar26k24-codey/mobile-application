@@ -8,6 +8,7 @@ import 'package:signalsync/screens/app_shell.dart';
 import 'package:signalsync/screens/citizen_dashboard_screen.dart';
 import 'package:signalsync/screens/login_screen.dart';
 import 'package:signalsync/screens/registration_screen.dart';
+import 'package:signalsync/screens/traffic_authority_dashboard_screen.dart';
 import 'package:signalsync/theme/app_theme.dart';
 
 void main() {
@@ -24,6 +25,7 @@ void main() {
       AppRoutes.loginRouteFor(UserRole.trafficAuthority),
       AppRoutes.authorityLogin,
     );
+    expect(AppRoutes.authorityDashboard, '/traffic-authority');
     expect(
       AppRoutes.loginRouteFor(UserRole.maintenanceTeam),
       AppRoutes.maintenanceLogin,
@@ -96,6 +98,67 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Welcome back,'), findsOneWidget);
     expect(find.byType(NavigationBar), findsOneWidget);
+  });
+
+  testWidgets('Traffic authority dashboard shows sample metrics and reports', (tester) async {
+    tester.view.physicalSize = const Size(1000, 1600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(
+      const MaterialApp(home: TrafficAuthorityDashboardScreen()),
+    );
+
+    expect(find.text('Traffic authority'), findsOneWidget);
+    expect(find.text('DEMO DATA'), findsOneWidget);
+    for (final metric in {
+      'Total reports': '137',
+      'Verified reports': '17',
+      'Assigned reports': '21',
+      'Resolved reports': '43',
+    }.entries) {
+      expect(
+        find.descendant(
+          of: find.byKey(ValueKey('authority-metric-${metric.key}')),
+          matching: find.text(metric.value),
+        ),
+        findsOneWidget,
+      );
+    }
+    expect(find.text('Monthly report volume'), findsOneWidget);
+    expect(find.text('Status distribution'), findsOneWidget);
+    expect(find.text('Recent reports'), findsOneWidget);
+    expect(find.text('SS-2412'), findsOneWidget);
+    expect(find.text('Cedar Avenue & 8th Street'), findsOneWidget);
+  });
+
+  testWidgets('Traffic authority demo sign-in opens its dashboard', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: const LoginScreen(role: UserRole.trafficAuthority),
+        routes: {
+          AppRoutes.authorityDashboard: (_) =>
+              const TrafficAuthorityDashboardScreen(),
+        },
+      ),
+    );
+    await tester.enterText(
+      find.byType(TextFormField).first,
+      'authority@example.com',
+    );
+    await tester.enterText(find.byType(TextFormField).last, 'safeSignal123');
+    await tester.ensureVisible(find.text('Sign in'));
+    await tester.tap(find.text('Sign in'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 650));
+    await tester.pumpAndSettle();
+
+    await tester.ensureVisible(find.text('Continue'));
+    await tester.tap(find.text('Continue'));
+    await tester.pumpAndSettle();
+    expect(find.text('Traffic authority'), findsOneWidget);
+    expect(find.text('Monthly report volume'), findsOneWidget);
   });
 
   testWidgets('Citizen dashboard provides reporting, tracking, alerts, and profile tabs', (tester) async {

@@ -25,6 +25,7 @@ abstract final class AppRoutes {
   static const citizenRegistration = '/register/citizen';
   static const citizenDashboard = '/citizen';
   static const authorityLogin = '/login/authority';
+  static const authorityDashboard = '/traffic-authority';
   static const maintenanceLogin = '/login/maintenance';
   static const home = '/app';
   static const overview = '/overview';
