@@ -5,6 +5,7 @@ import 'routes/app_routes.dart';
 import 'screens/app_shell.dart';
 import 'screens/citizen_dashboard_screen.dart';
 import 'screens/login_screen.dart';
+import 'screens/maintenance_dashboard_screen.dart';
 import 'screens/onboarding_screen.dart';
 import 'screens/registration_screen.dart';
 import 'screens/role_selection_screen.dart';
@@ -39,6 +40,8 @@ class SignalSyncApp extends StatelessWidget {
         AppRoutes.authorityReports: (_) =>
             const TrafficAuthorityReportsScreen(),
         AppRoutes.maintenanceLogin: (_) => const LoginScreen(role: UserRole.maintenanceTeam),
+        AppRoutes.maintenanceDashboard: (_) =>
+            const MaintenanceDashboardScreen(),
         AppRoutes.home: (_) => const SignalSyncShell(),
       },
     );

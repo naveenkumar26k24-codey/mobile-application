@@ -7,6 +7,7 @@ import 'package:signalsync/routes/app_routes.dart';
 import 'package:signalsync/screens/app_shell.dart';
 import 'package:signalsync/screens/citizen_dashboard_screen.dart';
 import 'package:signalsync/screens/login_screen.dart';
+import 'package:signalsync/screens/maintenance_dashboard_screen.dart';
 import 'package:signalsync/screens/registration_screen.dart';
 import 'package:signalsync/screens/traffic_authority_dashboard_screen.dart';
 import 'package:signalsync/screens/traffic_authority_reports_screen.dart';
@@ -32,6 +33,7 @@ void main() {
       AppRoutes.loginRouteFor(UserRole.maintenanceTeam),
       AppRoutes.maintenanceLogin,
     );
+    expect(AppRoutes.maintenanceDashboard, '/maintenance');
   });
 
   testWidgets('Login validates required fields and supports password reveal', (tester) async {
@@ -300,6 +302,87 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Traffic authority'), findsOneWidget);
     expect(find.text('Monthly report volume'), findsOneWidget);
+  });
+
+  testWidgets('Maintenance dashboard shows task counts and navigation', (tester) async {
+    tester.view.physicalSize = const Size(900, 1200);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(
+      const MaterialApp(home: MaintenanceDashboardScreen()),
+    );
+
+    expect(find.text('Maintenance team'), findsOneWidget);
+    expect(find.byType(NavigationBar), findsOneWidget);
+    for (final metric in {
+      'Assigned tasks': '8',
+      'Pending repairs': '3',
+      'Ongoing repairs': '2',
+      'Completed repairs': '3',
+    }.entries) {
+      expect(
+        find.descendant(
+          of: find.byKey(ValueKey('maintenance-metric-${metric.key}')),
+          matching: find.text(metric.value),
+        ),
+        findsOneWidget,
+      );
+    }
+
+    await tester.tap(
+      find.descendant(
+        of: find.byType(NavigationBar),
+        matching: find.text('Pending'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Pending repairs'), findsOneWidget);
+    expect(find.byKey(const ValueKey('maintenance-task-MT-4108')), findsOneWidget);
+
+    await tester.tap(
+      find.byKey(const ValueKey('maintenance-tab-ongoing')),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Ongoing repairs'), findsOneWidget);
+    expect(find.byKey(const ValueKey('maintenance-task-MT-4105')), findsOneWidget);
+    expect(find.byKey(const ValueKey('maintenance-task-MT-4108')), findsNothing);
+
+    await tester.tap(
+      find.byKey(const ValueKey('maintenance-tab-completed')),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Completed repairs'), findsOneWidget);
+    expect(find.byKey(const ValueKey('maintenance-task-MT-4103')), findsOneWidget);
+  });
+
+  testWidgets('Maintenance demo sign-in opens the maintenance dashboard', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: const LoginScreen(role: UserRole.maintenanceTeam),
+        routes: {
+          AppRoutes.maintenanceDashboard: (_) =>
+              const MaintenanceDashboardScreen(),
+        },
+      ),
+    );
+    await tester.enterText(
+      find.byType(TextFormField).first,
+      'maintenance@example.com',
+    );
+    await tester.enterText(find.byType(TextFormField).last, 'safeSignal123');
+    await tester.ensureVisible(find.text('Sign in'));
+    await tester.tap(find.text('Sign in'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 650));
+    await tester.pumpAndSettle();
+
+    await tester.ensureVisible(find.text('Continue'));
+    await tester.tap(find.text('Continue'));
+    await tester.pumpAndSettle();
+    expect(find.text('Maintenance team'), findsOneWidget);
+    expect(find.byType(NavigationBar), findsOneWidget);
   });
 
   testWidgets('Citizen dashboard provides reporting, tracking, alerts, and profile tabs', (tester) async {

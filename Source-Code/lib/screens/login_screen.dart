@@ -58,7 +58,7 @@ class _LoginScreenState extends State<LoginScreen> {
             final destination = switch (widget.role) {
               UserRole.citizen => AppRoutes.citizenDashboard,
               UserRole.trafficAuthority => AppRoutes.authorityDashboard,
-              UserRole.maintenanceTeam => AppRoutes.home,
+              UserRole.maintenanceTeam => AppRoutes.maintenanceDashboard,
             };
             Navigator.of(context).pushReplacementNamed(destination);
           },

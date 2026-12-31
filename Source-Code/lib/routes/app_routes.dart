@@ -28,6 +28,7 @@ abstract final class AppRoutes {
   static const authorityDashboard = '/traffic-authority';
   static const authorityReports = '/traffic-authority/reports';
   static const maintenanceLogin = '/login/maintenance';
+  static const maintenanceDashboard = '/maintenance';
   static const home = '/app';
   static const overview = '/overview';
   static const devices = '/devices';
