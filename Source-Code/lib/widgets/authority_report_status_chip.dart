@@ -46,5 +46,6 @@ Color authorityReportStatusColor(
     AuthorityReportStatus.assigned => AppTheme.warningColor(context),
     AuthorityReportStatus.inProgress => colors.primary,
     AuthorityReportStatus.resolved => AppTheme.successColor(context),
+    AuthorityReportStatus.rejected => colors.error,
   };
 }

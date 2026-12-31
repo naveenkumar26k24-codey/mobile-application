@@ -7,6 +7,7 @@ import '../widgets/app_page_header.dart';
 import '../widgets/authority_report_photo_preview.dart';
 import '../widgets/authority_report_status_chip.dart';
 import '../widgets/demo_data_badge.dart';
+import 'report_verification_screen.dart';
 
 class TrafficAuthorityReportsScreen extends StatefulWidget {
   const TrafficAuthorityReportsScreen({super.key});
@@ -20,6 +21,8 @@ class _TrafficAuthorityReportsScreenState
     extends State<TrafficAuthorityReportsScreen> {
   static const _allFaultTypes = 'All fault types';
 
+  late final List<AuthorityReport> _reports =
+      List.of(AuthorityDummyData.recentReports);
   final _searchController = TextEditingController();
   String _searchQuery = '';
   AuthorityReportStatus? _selectedStatus;
@@ -40,8 +43,8 @@ class _TrafficAuthorityReportsScreenState
     });
   }
 
-  Future<void> _showReportDetails(AuthorityReport report) {
-    return showModalBottomSheet<void>(
+  Future<void> _showReportDetails(AuthorityReport report) async {
+    final reviewRequested = await showModalBottomSheet<bool>(
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
@@ -118,6 +121,11 @@ class _TrafficAuthorityReportsScreenState
                         ),
                         _ReportDetailRow(
                           icon: Icons.location_on_outlined,
+                          label: 'Location',
+                          value: report.location,
+                        ),
+                        _ReportDetailRow(
+                          icon: Icons.map_outlined,
                           label: 'District',
                           value: report.district,
                         ),
@@ -151,6 +159,46 @@ class _TrafficAuthorityReportsScreenState
                                         .onSurfaceVariant,
                                   ),
                         ),
+                        if (report.reviewRemarks != null) ...[
+                          const SizedBox(height: AppSpacing.medium),
+                          Text(
+                            'Authority remarks',
+                            style:
+                                Theme.of(sheetContext).textTheme.titleSmall,
+                          ),
+                          const SizedBox(height: AppSpacing.xSmall),
+                          Text(report.reviewRemarks!),
+                        ],
+                      ],
+                    ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(
+                      AppSpacing.large,
+                      AppSpacing.small,
+                      AppSpacing.large,
+                      AppSpacing.medium,
+                    ),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: OutlinedButton(
+                            onPressed: () =>
+                                Navigator.of(sheetContext).pop(false),
+                            child: const Text('Close'),
+                          ),
+                        ),
+                        if (report.status.canBeReviewed) ...[
+                          const SizedBox(width: AppSpacing.medium),
+                          Expanded(
+                            child: FilledButton.icon(
+                              onPressed: () =>
+                                  Navigator.of(sheetContext).pop(true),
+                              icon: const Icon(Icons.fact_check_outlined),
+                              label: const Text('Review report'),
+                            ),
+                          ),
+                        ],
                       ],
                     ),
                   ),
@@ -161,11 +209,34 @@ class _TrafficAuthorityReportsScreenState
         );
       },
     );
+    if (reviewRequested != true || !mounted) return;
+
+    final updatedReport = await Navigator.of(context).push<AuthorityReport>(
+      MaterialPageRoute(
+        builder: (_) => ReportVerificationScreen(report: report),
+      ),
+    );
+    if (updatedReport == null || !mounted) return;
+
+    final reportIndex =
+        _reports.indexWhere((item) => item.id == updatedReport.id);
+    if (reportIndex == -1) {
+      throw StateError('Reviewed report ${updatedReport.id} is not in the demo list.');
+    }
+
+    setState(() => _reports[reportIndex] = updatedReport);
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          '${updatedReport.id} marked ${updatedReport.status.label.toLowerCase()} (demo).',
+        ),
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
-    final reports = AuthorityDummyData.recentReports;
+    final reports = _reports;
     final faultTypes = reports.map((report) => report.faultType).toSet().toList()
       ..sort();
     final query = _searchQuery.trim().toLowerCase();

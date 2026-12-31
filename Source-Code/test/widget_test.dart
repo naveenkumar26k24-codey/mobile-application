@@ -216,6 +216,62 @@ void main() {
       findsOneWidget,
     );
     expect(find.textContaining('Local demo preview only.'), findsOneWidget);
+    await tester.tap(find.text('Review report'));
+    await tester.pumpAndSettle();
+    expect(find.text('Verify report'), findsOneWidget);
+    expect(find.text('120 Cedar Avenue, Riverton'), findsOneWidget);
+    expect(find.byKey(const ValueKey('verify-report')), findsOneWidget);
+    expect(find.byKey(const ValueKey('reject-report')), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('verify-report')));
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Enter reviewer remarks before continuing.'),
+      findsOneWidget,
+    );
+    await tester.enterText(
+      find.byKey(const ValueKey('verification-remarks')),
+      'Signal ID and junction details confirmed against the sample photo.',
+    );
+    await tester.tap(find.byKey(const ValueKey('verify-report')));
+    await tester.pumpAndSettle();
+    expect(find.text('Verify this report?'), findsOneWidget);
+    await tester.tap(find.text('Verify report').last);
+    await tester.pumpAndSettle();
+    expect(find.text('SS-2412 marked verified (demo).'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('authority-report-card-SS-2412')),
+        matching: find.text('Verified'),
+      ),
+      findsOneWidget,
+    );
+
+    final reportToReject = find.byKey(
+      const ValueKey('authority-report-card-SS-2407'),
+    );
+    await tester.ensureVisible(reportToReject);
+    await tester.tap(reportToReject);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Review report'));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const ValueKey('verification-remarks')),
+      'The attached demo photo does not confirm the reported outage.',
+    );
+    await tester.tap(find.byKey(const ValueKey('reject-report')));
+    await tester.pumpAndSettle();
+    expect(find.text('Reject this report?'), findsOneWidget);
+    await tester.tap(find.text('Reject report'));
+    await tester.pumpAndSettle();
+    expect(find.text('SS-2407 marked rejected (demo).'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('authority-report-card-SS-2407')),
+        matching: find.text('Rejected'),
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets('Traffic authority demo sign-in opens its dashboard', (tester) async {
