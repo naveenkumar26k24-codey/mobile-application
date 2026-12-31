@@ -220,6 +220,23 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('traffic-signal-demo-capture.jpg'), findsOneWidget);
+    expect(find.text('Replace'), findsOneWidget);
+    expect(find.text('Remove'), findsOneWidget);
+    await tester.tap(find.text('Replace'));
+    await tester.pumpAndSettle();
+    expect(find.text('Choose from gallery'), findsOneWidget);
+    await tester.tap(find.text('Capture with camera').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('capture-photo')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Confirm photo'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('traffic-signal-demo-capture.jpg'), findsOneWidget);
+    await tester.tap(find.text('Remove'));
+    await tester.pumpAndSettle();
+    expect(find.text('Choose a photo'), findsOneWidget);
+    expect(find.text('Capture with camera'), findsOneWidget);
     await tester.ensureVisible(find.text('Submit report'));
     await tester.tap(find.text('Submit report'));
     await tester.pumpAndSettle();

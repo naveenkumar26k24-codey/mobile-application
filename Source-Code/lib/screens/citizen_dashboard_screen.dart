@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
@@ -6,6 +8,7 @@ import '../data/citizen_dummy_data.dart';
 import '../models/citizen_report.dart';
 import '../theme/app_spacing.dart';
 import '../theme/app_theme.dart';
+import '../widgets/traffic_signal_illustration.dart';
 import 'camera_capture_screen.dart';
 
 class CitizenDashboardScreen extends StatefulWidget {
@@ -1019,6 +1022,40 @@ class _CitizenNotification {
   }
 }
 
+enum _PhotoSource { gallery, camera }
+
+class _PhotoPreviewMessage extends StatelessWidget {
+  const _PhotoPreviewMessage({
+    required this.icon,
+    required this.message,
+  });
+
+  final IconData icon;
+  final String message;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+
+    return ColoredBox(
+      color: colors.surfaceContainerHighest,
+      child: Center(
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.large),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(icon, color: colors.error, size: 32),
+              const SizedBox(height: AppSpacing.small),
+              Text(message, textAlign: TextAlign.center),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _NewReportDialog extends StatefulWidget {
   const _NewReportDialog({required this.nextId});
 
@@ -1038,6 +1075,7 @@ class _NewReportDialogState extends State<_NewReportDialog> {
   String? _selectedIssue;
   DateTime _reportedAt = DateUtils.dateOnly(DateTime.now());
   XFile? _selectedPhoto;
+  Future<Uint8List>? _selectedPhotoBytes;
   String? _capturedDemoPhotoName;
   bool _isPickingPhoto = false;
 
@@ -1067,8 +1105,10 @@ class _NewReportDialogState extends State<_NewReportDialog> {
         maxWidth: 1600,
       );
       if (!mounted) return;
+      if (photo == null) return;
       setState(() {
         _selectedPhoto = photo;
+        _selectedPhotoBytes = photo.readAsBytes();
         _capturedDemoPhotoName = null;
       });
     } on PlatformException catch (error) {
@@ -1097,8 +1137,139 @@ class _NewReportDialogState extends State<_NewReportDialog> {
     if (photoName == null || !mounted) return;
     setState(() {
       _selectedPhoto = null;
+      _selectedPhotoBytes = null;
       _capturedDemoPhotoName = photoName;
     });
+  }
+
+  Future<void> _replacePhoto() async {
+    final source = await showModalBottomSheet<_PhotoSource>(
+      context: context,
+      builder: (sheetContext) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: const Icon(Icons.photo_library_outlined),
+              title: const Text('Choose from gallery'),
+              onTap: () => Navigator.of(sheetContext).pop(_PhotoSource.gallery),
+            ),
+            ListTile(
+              leading: const Icon(Icons.camera_alt_outlined),
+              title: const Text('Capture with camera'),
+              onTap: () => Navigator.of(sheetContext).pop(_PhotoSource.camera),
+            ),
+            ListTile(
+              title: const Text('Cancel'),
+              onTap: () => Navigator.of(sheetContext).pop(),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (!mounted) return;
+    if (source == _PhotoSource.gallery) {
+      await _selectPhoto();
+    } else if (source == _PhotoSource.camera) {
+      await _capturePhoto();
+    }
+  }
+
+  Widget _buildSelectedPhoto() {
+    final photo = _selectedPhoto;
+    final cameraDemoName = _capturedDemoPhotoName;
+    final photoName = photo?.name ?? cameraDemoName!;
+
+    return Card(
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (photo != null)
+            AspectRatio(
+              aspectRatio: 16 / 9,
+              child: FutureBuilder<Uint8List>(
+              future: _selectedPhotoBytes!,
+              builder: (_, snapshot) {
+                  if (snapshot.hasError) {
+                    return _PhotoPreviewMessage(
+                      icon: Icons.broken_image_outlined,
+                      message: 'Image preview failed: ${snapshot.error}',
+                    );
+                  }
+                  if (!snapshot.hasData) {
+                    return const Center(
+                      child: CircularProgressIndicator(),
+                    );
+                  }
+                  return Image.memory(
+                    snapshot.data!,
+                    fit: BoxFit.cover,
+                    errorBuilder: (_, error, __) => _PhotoPreviewMessage(
+                      icon: Icons.broken_image_outlined,
+                      message: 'Image preview failed: $error',
+                    ),
+                  );
+                },
+              ),
+            )
+          else
+            const ClipRRect(
+              borderRadius: BorderRadius.vertical(top: Radius.circular(18)),
+              child: TrafficSignalIllustration(),
+            ),
+          Padding(
+            padding: const EdgeInsets.all(AppSpacing.medium),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  photoName,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(context).textTheme.titleSmall,
+                ),
+                const SizedBox(height: AppSpacing.xSmall),
+                Text(
+                  photo == null
+                      ? 'Demo camera preview; no image was captured.'
+                      : 'Selected locally; no image was uploaded.',
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      ),
+                ),
+                const SizedBox(height: AppSpacing.small),
+                Row(
+                  children: [
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        onPressed: _replacePhoto,
+                        icon: const Icon(Icons.swap_horiz_rounded),
+                        label: const Text('Replace'),
+                      ),
+                    ),
+                    const SizedBox(width: AppSpacing.small),
+                    Expanded(
+                      child: TextButton.icon(
+                        onPressed: () {
+                          setState(() {
+                            _selectedPhoto = null;
+                            _selectedPhotoBytes = null;
+                            _capturedDemoPhotoName = null;
+                          });
+                        },
+                        icon: const Icon(Icons.delete_outline_rounded),
+                        label: const Text('Remove'),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
   }
 
   void _submit() {
@@ -1320,31 +1491,7 @@ class _NewReportDialogState extends State<_NewReportDialog> {
                 ],
               )
             else
-              Card(
-                child: ListTile(
-                  leading: const Icon(Icons.image_outlined),
-                  title: Text(
-                    _selectedPhoto?.name ?? _capturedDemoPhotoName!,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  subtitle: Text(
-                    _capturedDemoPhotoName == null
-                        ? 'Selected from gallery on this device'
-                        : 'Captured in the demo camera',
-                  ),
-                  trailing: IconButton(
-                    tooltip: 'Remove photo',
-                    onPressed: () {
-                      setState(() {
-                        _selectedPhoto = null;
-                        _capturedDemoPhotoName = null;
-                      });
-                    },
-                    icon: const Icon(Icons.close_rounded),
-                  ),
-                ),
-              ),
+              _buildSelectedPhoto(),
           ],
         ),
       ),
