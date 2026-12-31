@@ -31,6 +31,8 @@ class CitizenReport {
     required this.details,
     required this.reportedAt,
     this.photoName,
+    this.latitude,
+    this.longitude,
     required this.status,
     required this.lastUpdated,
   });
@@ -43,6 +45,8 @@ class CitizenReport {
   final String details;
   final DateTime reportedAt;
   final String? photoName;
+  final double? latitude;
+  final double? longitude;
   final CitizenReportStatus status;
   final String lastUpdated;
 }

@@ -172,11 +172,6 @@ void main() {
     await tester.tap(find.text('Report a traffic signal').first);
     await tester.pumpAndSettle();
 
-    await tester.ensureVisible(find.byKey(const ValueKey('report-junction')));
-    await tester.enterText(
-      find.byKey(const ValueKey('report-junction')),
-      'Cedar Avenue & 2nd Street',
-    );
     await tester.ensureVisible(find.byKey(const ValueKey('report-signal-id')));
     await tester.enterText(
       find.byKey(const ValueKey('report-signal-id')),
@@ -190,10 +185,45 @@ void main() {
     expect(find.text('Photo evidence (optional)'), findsOneWidget);
     expect(find.text('Choose a photo'), findsOneWidget);
     expect(find.text('Date of fault'), findsOneWidget);
-    await tester.ensureVisible(find.byKey(const ValueKey('report-location')));
-    await tester.enterText(
-      find.byKey(const ValueKey('report-location')),
-      'North district near Cedar Avenue',
+    await tester.ensureVisible(
+      find.byKey(const ValueKey('select-report-location')),
+    );
+    await tester.tap(find.byKey(const ValueKey('select-report-location')));
+    await tester.pumpAndSettle();
+    expect(find.text('SAMPLE MAP'), findsOneWidget);
+    expect(find.text('37.7749'), findsOneWidget);
+    expect(find.text('-122.4194'), findsOneWidget);
+    await tester.ensureVisible(find.text('Use current location'));
+    await tester.tap(find.text('Use current location'));
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Sample current location selected. GPS is not accessed.'),
+      findsOneWidget,
+    );
+    await tester.ensureVisible(find.text('Use this location'));
+    await tester.tap(find.text('Use this location'));
+    await tester.pumpAndSettle();
+    expect(
+      tester
+          .widget<TextFormField>(
+            find.byKey(const ValueKey('report-junction')),
+          )
+          .controller!
+          .text,
+      'Market Street & 5th Street',
+    );
+    expect(
+      tester
+          .widget<TextFormField>(
+            find.byKey(const ValueKey('report-location')),
+          )
+          .controller!
+          .text,
+      '120 Market Street, San Francisco, CA',
+    );
+    expect(
+      find.text('Selected coordinates: 37.7749, -122.4194'),
+      findsOneWidget,
     );
     await tester.ensureVisible(find.byKey(const ValueKey('report-issue-type')));
     await tester.tap(find.byKey(const ValueKey('report-issue-type')));
@@ -253,7 +283,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Reports'));
     await tester.pumpAndSettle();
-    expect(find.text('North district near Cedar Avenue'), findsOneWidget);
+    expect(find.text('120 Market Street, San Francisco, CA'), findsOneWidget);
   });
 
   testWidgets('Citizen registration validates required fields', (tester) async {

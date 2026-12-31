@@ -6,10 +6,12 @@ import 'package:image_picker/image_picker.dart';
 
 import '../data/citizen_dummy_data.dart';
 import '../models/citizen_report.dart';
+import '../models/report_location_selection.dart';
 import '../theme/app_spacing.dart';
 import '../theme/app_theme.dart';
 import '../widgets/traffic_signal_illustration.dart';
 import 'camera_capture_screen.dart';
+import 'location_selection_screen.dart';
 
 class CitizenDashboardScreen extends StatefulWidget {
   const CitizenDashboardScreen({super.key});
@@ -1078,6 +1080,8 @@ class _NewReportDialogState extends State<_NewReportDialog> {
   Future<Uint8List>? _selectedPhotoBytes;
   String? _capturedDemoPhotoName;
   bool _isPickingPhoto = false;
+  double? _latitude;
+  double? _longitude;
 
   static const _issueTypes = [
     'Signal light not working',
@@ -1139,6 +1143,30 @@ class _NewReportDialogState extends State<_NewReportDialog> {
       _selectedPhoto = null;
       _selectedPhotoBytes = null;
       _capturedDemoPhotoName = photoName;
+    });
+  }
+
+  Future<void> _selectLocation() async {
+    final selection = await Navigator.of(context).push<ReportLocationSelection>(
+      MaterialPageRoute(
+        builder: (_) => const LocationSelectionScreen(),
+      ),
+    );
+    if (selection == null || !mounted) return;
+
+    setState(() {
+      _junctionController.text = selection.junctionName;
+      _locationController.text = selection.address;
+      _latitude = selection.latitude;
+      _longitude = selection.longitude;
+    });
+  }
+
+  void _clearSelectedCoordinates(String _) {
+    if (_latitude == null && _longitude == null) return;
+    setState(() {
+      _latitude = null;
+      _longitude = null;
     });
   }
 
@@ -1287,6 +1315,8 @@ class _NewReportDialogState extends State<_NewReportDialog> {
         details: _descriptionController.text.trim(),
         reportedAt: _reportedAt,
         photoName: _selectedPhoto?.name ?? _capturedDemoPhotoName,
+        latitude: _latitude,
+        longitude: _longitude,
         status: CitizenReportStatus.received,
         lastUpdated: 'Just now',
       ),
@@ -1315,6 +1345,7 @@ class _NewReportDialogState extends State<_NewReportDialog> {
               controller: _junctionController,
               textCapitalization: TextCapitalization.words,
               textInputAction: TextInputAction.next,
+              onChanged: _clearSelectedCoordinates,
               decoration: const InputDecoration(
                 labelText: 'Junction name',
                 hintText: 'e.g. Oak Street & 5th Avenue',
@@ -1437,11 +1468,28 @@ class _NewReportDialogState extends State<_NewReportDialog> {
                 ),
             ),
             const SizedBox(height: AppSpacing.medium),
+            OutlinedButton.icon(
+              key: const ValueKey('select-report-location'),
+              onPressed: _selectLocation,
+              icon: const Icon(Icons.map_outlined),
+              label: const Text('Select location on map'),
+            ),
+            if (_latitude != null && _longitude != null) ...[
+              const SizedBox(height: AppSpacing.small),
+              Text(
+                'Selected coordinates: ${_latitude!.toStringAsFixed(4)}, ${_longitude!.toStringAsFixed(4)}',
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    ),
+              ),
+            ],
+            const SizedBox(height: AppSpacing.medium),
             TextFormField(
               key: const ValueKey('report-location'),
               controller: _locationController,
               textCapitalization: TextCapitalization.words,
               textInputAction: TextInputAction.done,
+              onChanged: _clearSelectedCoordinates,
               decoration: const InputDecoration(
                 labelText: 'Location',
                 hintText: 'Street address or nearby landmark',
