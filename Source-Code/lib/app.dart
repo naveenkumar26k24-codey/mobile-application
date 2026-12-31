@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 
+import 'routes/app_routes.dart';
 import 'screens/app_shell.dart';
+import 'screens/splash_screen.dart';
+import 'screens/welcome_screen.dart';
 import 'theme/app_theme.dart';
 
 class SignalSyncApp extends StatelessWidget {
@@ -13,7 +16,12 @@ class SignalSyncApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
       darkTheme: AppTheme.dark,
-      home: const SignalSyncShell(),
+      initialRoute: AppRoutes.splash,
+      routes: {
+        AppRoutes.splash: (_) => const SignalSyncSplashScreen(),
+        AppRoutes.welcome: (_) => const WelcomeScreen(),
+        AppRoutes.home: (_) => const SignalSyncShell(),
+      },
     );
   }
 }
