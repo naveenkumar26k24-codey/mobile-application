@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../routes/app_routes.dart';
 import '../theme/app_spacing.dart';
-import '../theme/app_theme.dart';
 import '../widgets/signal_sync_logo.dart';
+import '../widgets/traffic_signal_illustration.dart';
 
 class WelcomeScreen extends StatelessWidget {
   const WelcomeScreen({super.key});
@@ -20,60 +20,60 @@ class WelcomeScreen extends StatelessWidget {
             child: ListView(
               padding: AppSpacing.pageInsets,
               children: [
-                const SizedBox(height: AppSpacing.xxLarge),
-                const Center(child: SignalSyncLogo(size: 76)),
+                Row(
+                  children: [
+                    const SignalSyncLogo(size: 44),
+                    const SizedBox(width: AppSpacing.medium),
+                    Text(
+                      'SignalSync',
+                      style: Theme.of(context).textTheme.titleLarge,
+                    ),
+                    const Spacer(),
+                    Text(
+                      'CITIZEN REPORTING',
+                      style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                            color: colors.secondary,
+                            letterSpacing: 0.8,
+                            fontWeight: FontWeight.w700,
+                          ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: AppSpacing.xLarge),
+                const TrafficSignalIllustration(),
                 const SizedBox(height: AppSpacing.xLarge),
                 Text(
-                  'Welcome to SignalSync',
+                  'Safer streets start with a signal.',
                   style: Theme.of(context).textTheme.headlineSmall,
                   textAlign: TextAlign.center,
                 ),
                 const SizedBox(height: AppSpacing.small),
                 Text(
-                  'A clearer view of your safety network.',
+                  'Report broken traffic lights in your community. Share the intersection and what you see so the right people can respond.',
                   style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                         color: colors.onSurfaceVariant,
+                        height: 1.5,
                       ),
                   textAlign: TextAlign.center,
-                ),
-                const SizedBox(height: AppSpacing.xxLarge),
-                Card(
-                  child: Padding(
-                    padding: const EdgeInsets.all(AppSpacing.large),
-                    child: Column(
-                      children: const [
-                        _WelcomeFeature(
-                          icon: Icons.sensors_outlined,
-                          title: 'See what is connected',
-                          subtitle: 'Keep an at-a-glance view of your devices.',
-                        ),
-                        Divider(height: AppSpacing.xxLarge),
-                        _WelcomeFeature(
-                          icon: Icons.network_check,
-                          title: 'Understand signal health',
-                          subtitle: 'Spot weak or offline signals quickly.',
-                        ),
-                        Divider(height: AppSpacing.xxLarge),
-                        _WelcomeFeature(
-                          icon: Icons.analytics_outlined,
-                          title: 'Stay informed',
-                          subtitle: 'Review network activity and key metrics.',
-                        ),
-                      ],
-                    ),
-                  ),
                 ),
                 const SizedBox(height: AppSpacing.xLarge),
                 FilledButton.icon(
                   onPressed: () {
-                    Navigator.of(context).pushReplacementNamed(AppRoutes.home);
+                    Navigator.of(context).pushNamed(AppRoutes.onboarding);
                   },
                   icon: const Icon(Icons.arrow_forward_rounded),
-                  label: const Text('Enter SignalSync'),
+                  label: const Text('Get started'),
+                ),
+                const SizedBox(height: AppSpacing.small),
+                OutlinedButton(
+                  onPressed: () {
+                    Navigator.of(context).pushNamed(AppRoutes.login);
+                  },
+                  child: const Text('Log in'),
                 ),
                 const SizedBox(height: AppSpacing.medium),
                 Text(
-                  'SignalSync is showing sample data for this preview.',
+                  'If there is immediate danger, contact local emergency services.',
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
                         color: colors.onSurfaceVariant,
                       ),
@@ -84,34 +84,6 @@ class WelcomeScreen extends StatelessWidget {
           ),
         ),
       ),
-    );
-  }
-}
-
-class _WelcomeFeature extends StatelessWidget {
-  const _WelcomeFeature({
-    required this.icon,
-    required this.title,
-    required this.subtitle,
-  });
-
-  final IconData icon;
-  final String title;
-  final String subtitle;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-
-    return ListTile(
-      contentPadding: EdgeInsets.zero,
-      leading: CircleAvatar(
-        backgroundColor: colors.secondaryContainer,
-        foregroundColor: colors.onSecondaryContainer,
-        child: Icon(icon),
-      ),
-      title: Text(title, style: const TextStyle(fontWeight: FontWeight.w700)),
-      subtitle: Text(subtitle),
     );
   }
 }

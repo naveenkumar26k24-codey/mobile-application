@@ -22,20 +22,40 @@ void main() {
       await tester.pump(const Duration(milliseconds: 2400));
       await tester.pumpAndSettle();
 
-      expect(find.text('Welcome to SignalSync'), findsOneWidget);
+      expect(find.text('Safer streets start with a signal.'), findsOneWidget);
+      expect(find.text('Get started'), findsOneWidget);
+      expect(find.text('Log in'), findsOneWidget);
     },
   );
 
-  testWidgets('Welcome action opens the main app', (tester) async {
-    await tester.pumpWidget(const SignalSyncApp());
-    await tester.pump(const Duration(milliseconds: 2400));
-    await tester.pumpAndSettle();
-    await tester.ensureVisible(find.text('Enter SignalSync'));
-    await tester.tap(find.text('Enter SignalSync'));
+  testWidgets('Reporting onboarding advances through steps into the app', (tester) async {
+    await _pumpWelcomeScreen(tester);
+    await tester.ensureVisible(find.text('Get started'));
+    await tester.tap(find.text('Get started'));
     await tester.pumpAndSettle();
 
+    expect(find.text('Choose the intersection'), findsOneWidget);
+    await tester.tap(find.text('Next'));
+    await tester.pumpAndSettle();
+    expect(find.text('Describe what you see'), findsOneWidget);
+
+    await tester.tap(find.text('Next'));
+    await tester.pumpAndSettle();
+    expect(find.text('Keep track of your report'), findsOneWidget);
+
+    await tester.tap(find.text('Get started'));
+    await tester.pumpAndSettle();
     expect(find.text('Overview'), findsOneWidget);
-    expect(find.text('Public safety network'), findsOneWidget);
+  });
+
+  testWidgets('Welcome login button opens the local sign-in preview', (tester) async {
+    await _pumpWelcomeScreen(tester);
+    await tester.ensureVisible(find.text('Log in'));
+    await tester.tap(find.text('Log in'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Welcome back'), findsOneWidget);
+    expect(find.text('Email address'), findsOneWidget);
   });
 
   testWidgets('SignalSync app shell renders navigation', (tester) async {
@@ -67,4 +87,10 @@ void main() {
     expect(find.byType(NavigationRail), findsOneWidget);
     expect(find.byType(NavigationBar), findsNothing);
   });
+}
+
+Future<void> _pumpWelcomeScreen(WidgetTester tester) async {
+  await tester.pumpWidget(const SignalSyncApp());
+  await tester.pump(const Duration(milliseconds: 2400));
+  await tester.pumpAndSettle();
 }

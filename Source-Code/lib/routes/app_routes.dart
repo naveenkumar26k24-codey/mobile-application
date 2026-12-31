@@ -17,6 +17,8 @@ class AppRoute {
 abstract final class AppRoutes {
   static const splash = '/';
   static const welcome = '/welcome';
+  static const onboarding = '/onboarding';
+  static const login = '/login';
   static const home = '/app';
   static const overview = '/overview';
   static const devices = '/devices';
