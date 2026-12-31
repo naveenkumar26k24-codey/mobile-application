@@ -13,6 +13,7 @@ import 'package:signalsync/screens/login_screen.dart';
 import 'package:signalsync/screens/maintenance_dashboard_screen.dart';
 import 'package:signalsync/screens/maintenance_repair_update_screen.dart';
 import 'package:signalsync/screens/notification_center_screen.dart';
+import 'package:signalsync/screens/profile_settings_screen.dart';
 import 'package:signalsync/screens/registration_screen.dart';
 import 'package:signalsync/screens/traffic_authority_dashboard_screen.dart';
 import 'package:signalsync/screens/traffic_authority_reports_screen.dart';
@@ -149,6 +150,12 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text('Traffic Authority updates • Dummy data'), findsOneWidget);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('profile-settings-button')));
+    await tester.pumpAndSettle();
+    expect(find.text('Profile & settings'), findsOneWidget);
+    expect(find.text('Traffic Authority'), findsOneWidget);
     await tester.pageBack();
     await tester.pumpAndSettle();
     expect(find.text('SS-2412'), findsOneWidget);
@@ -373,6 +380,14 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text('Maintenance Team updates • Dummy data'), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('maintenance-tab-overview')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('profile-settings-button')));
+    await tester.pumpAndSettle();
+    expect(find.text('Riley Chen'), findsOneWidget);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
   });
 
   test('Dummy notifications include each report state for every role', () {
@@ -415,6 +430,85 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('You’re all caught up'), findsOneWidget);
     expect(find.text('0 unread • 0 total'), findsNothing);
+  });
+
+  testWidgets('Profile editing and password change use local demo feedback', (tester) async {
+    tester.view.physicalSize = const Size(800, 1200);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: ProfileSettingsScreen(role: UserRole.citizen),
+      ),
+    );
+
+    expect(find.text('Alex Morgan'), findsOneWidget);
+    expect(find.text('alex.morgan@example.com'), findsNWidgets(2));
+    await tester.tap(find.byKey(const ValueKey('profile-edit-button')));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const ValueKey('profile-edit-name')),
+      'Sam Rivera',
+    );
+    await tester.ensureVisible(find.byKey(const ValueKey('profile-edit-save')));
+    await tester.tap(find.byKey(const ValueKey('profile-edit-save')));
+    await tester.pumpAndSettle();
+    expect(find.text('Sam Rivera'), findsOneWidget);
+    expect(find.text('Profile updated on this screen only.'), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('profile-change-password')));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const ValueKey('password-current')),
+      'current123',
+    );
+    await tester.enterText(
+      find.byKey(const ValueKey('password-new')),
+      'newSignal123',
+    );
+    await tester.enterText(
+      find.byKey(const ValueKey('password-confirm')),
+      'newSignal123',
+    );
+    await tester.ensureVisible(
+      find.byKey(const ValueKey('password-change-submit')),
+    );
+    await tester.tap(find.byKey(const ValueKey('password-change-submit')));
+    await tester.pumpAndSettle();
+    expect(
+      find.text(
+        'Password change confirmed for this demo. No account service was contacted.',
+      ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('Profile logout requires confirmation and returns to role selection', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: const ProfileSettingsScreen(role: UserRole.maintenanceTeam),
+        routes: {
+          AppRoutes.roles: (_) =>
+              const Scaffold(body: Center(child: Text('Role selection preview'))),
+        },
+      ),
+    );
+    await tester.ensureVisible(find.byKey(const ValueKey('profile-logout')));
+    await tester.tap(find.byKey(const ValueKey('profile-logout')));
+    await tester.pumpAndSettle();
+    expect(find.text('Log out?'), findsOneWidget);
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+    expect(find.text('Profile & settings'), findsOneWidget);
+
+    await tester.ensureVisible(find.byKey(const ValueKey('profile-logout')));
+    await tester.tap(find.byKey(const ValueKey('profile-logout')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('profile-logout-confirm')));
+    await tester.pumpAndSettle();
+    expect(find.text('Role selection preview'), findsOneWidget);
   });
 
   testWidgets('Maintenance demo sign-in opens the maintenance dashboard', (tester) async {
@@ -600,7 +694,7 @@ void main() {
 
     await tester.tap(find.text('Profile'));
     await tester.pumpAndSettle();
-    expect(find.text('My profile'), findsOneWidget);
+    expect(find.text('Profile & settings'), findsOneWidget);
   });
 
   testWidgets('My reports supports search and fault-category filters', (tester) async {

@@ -15,6 +15,7 @@ import '../widgets/traffic_signal_illustration.dart';
 import 'camera_capture_screen.dart';
 import 'location_selection_screen.dart';
 import 'notification_center_screen.dart';
+import 'profile_settings_screen.dart';
 
 class CitizenDashboardScreen extends StatefulWidget {
   const CitizenDashboardScreen({super.key});
@@ -84,7 +85,7 @@ class _CitizenDashboardScreenState extends State<CitizenDashboardScreen> {
         role: UserRole.citizen,
         onUnreadCountChanged: _updateUnreadCount,
       ),
-      const _CitizenProfileTab(),
+      const ProfileSettingsScreen(role: UserRole.citizen),
     ];
 
     return Scaffold(
@@ -960,80 +961,6 @@ class _NotificationButton extends StatelessWidget {
             ),
         ],
       ),
-    );
-  }
-}
-
-class _CitizenProfileTab extends StatelessWidget {
-  const _CitizenProfileTab();
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-
-    return ListView(
-      padding: AppSpacing.pageInsets,
-      children: [
-        Text('My profile', style: Theme.of(context).textTheme.headlineSmall),
-        const SizedBox(height: AppSpacing.large),
-        Card(
-          child: Padding(
-            padding: const EdgeInsets.all(AppSpacing.xLarge),
-            child: Row(
-              children: [
-                CircleAvatar(
-                  radius: 32,
-                  backgroundColor: colors.primaryContainer,
-                  foregroundColor: colors.onPrimaryContainer,
-                  child: const Icon(Icons.person_rounded, size: 32),
-                ),
-                const SizedBox(width: AppSpacing.large),
-                const Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Alex Morgan',
-                        style: TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                      SizedBox(height: AppSpacing.xSmall),
-                      Text('alex.morgan@example.com'),
-                    ],
-                  ),
-                ),
-                Icon(Icons.verified_user_outlined, color: colors.primary),
-              ],
-            ),
-          ),
-        ),
-        const SizedBox(height: AppSpacing.large),
-        Card(
-          child: Column(
-            children: const [
-              ListTile(
-                leading: Icon(Icons.badge_outlined),
-                title: Text('Account type'),
-                subtitle: Text('Citizen'),
-              ),
-              Divider(height: 1),
-              ListTile(
-                leading: Icon(Icons.assignment_outlined),
-                title: Text('Reports submitted'),
-                subtitle: Text('Available in My reports'),
-              ),
-              Divider(height: 1),
-              ListTile(
-                leading: Icon(Icons.privacy_tip_outlined),
-                title: Text('Privacy'),
-                subtitle: Text('Profile details are sample data only'),
-              ),
-            ],
-          ),
-        ),
-      ],
     );
   }
 }

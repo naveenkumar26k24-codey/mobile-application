@@ -7,8 +7,9 @@ import '../theme/app_spacing.dart';
 import '../theme/app_theme.dart';
 import '../widgets/app_page_header.dart';
 import '../widgets/demo_data_badge.dart';
-import 'notification_center_screen.dart';
 import 'maintenance_task_detail_screen.dart';
+import 'notification_center_screen.dart';
+import 'profile_settings_screen.dart';
 
 class MaintenanceDashboardScreen extends StatefulWidget {
   const MaintenanceDashboardScreen({super.key});
@@ -146,7 +147,13 @@ class _MaintenanceOverviewTab extends StatelessWidget {
         AppPageHeader(
           title: 'Maintenance team',
           subtitle: 'Signal repair operations • Riverton',
-          trailing: DemoDataBadge(color: colors.secondary),
+          trailing: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const ProfileSettingsButton(role: UserRole.maintenanceTeam),
+              DemoDataBadge(color: colors.secondary),
+            ],
+          ),
         ),
         const SizedBox(height: AppSpacing.xLarge),
         const _MaintenanceWelcomeCard(),
@@ -221,7 +228,13 @@ class _MaintenanceTaskListTab extends StatelessWidget {
         AppPageHeader(
           title: title,
           subtitle: subtitle,
-          trailing: DemoDataBadge(color: colors.secondary),
+          trailing: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const ProfileSettingsButton(role: UserRole.maintenanceTeam),
+              DemoDataBadge(color: colors.secondary),
+            ],
+          ),
         ),
         const SizedBox(height: AppSpacing.large),
         Text(

@@ -10,6 +10,7 @@ import '../widgets/app_page_header.dart';
 import '../widgets/authority_report_status_chip.dart';
 import '../widgets/demo_data_badge.dart';
 import 'notification_center_screen.dart';
+import 'profile_settings_screen.dart';
 
 class TrafficAuthorityDashboardScreen extends StatelessWidget {
   const TrafficAuthorityDashboardScreen({super.key});
@@ -70,6 +71,9 @@ class TrafficAuthorityDashboardScreen extends StatelessWidget {
                         );
                       },
                       icon: const Icon(Icons.notifications_none_rounded),
+                    ),
+                    const ProfileSettingsButton(
+                      role: UserRole.trafficAuthority,
                     ),
                     DemoDataBadge(color: colors.secondary),
                   ],
