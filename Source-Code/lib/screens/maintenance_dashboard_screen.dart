@@ -2,10 +2,12 @@ import 'package:flutter/material.dart';
 
 import '../data/maintenance_dummy_data.dart';
 import '../models/maintenance_task.dart';
+import '../models/user_role.dart';
 import '../theme/app_spacing.dart';
 import '../theme/app_theme.dart';
 import '../widgets/app_page_header.dart';
 import '../widgets/demo_data_badge.dart';
+import 'notification_center_screen.dart';
 import 'maintenance_task_detail_screen.dart';
 
 class MaintenanceDashboardScreen extends StatefulWidget {
@@ -46,6 +48,7 @@ class _MaintenanceDashboardScreenState
             .where((task) => task.status == MaintenanceTaskStatus.completed)
             .toList(),
       ),
+      const NotificationCenterScreen(role: UserRole.maintenanceTeam),
     ];
 
     return Scaffold(
@@ -89,6 +92,12 @@ class _MaintenanceDashboardScreenState
             icon: Icon(Icons.task_alt_outlined),
             selectedIcon: Icon(Icons.task_alt_rounded),
             label: 'Completed',
+          ),
+          NavigationDestination(
+            key: ValueKey('maintenance-tab-notifications'),
+            icon: Icon(Icons.notifications_none_rounded),
+            selectedIcon: Icon(Icons.notifications_rounded),
+            label: 'Notifications',
           ),
         ],
       ),

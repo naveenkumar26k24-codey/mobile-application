@@ -5,13 +5,16 @@ import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../data/citizen_dummy_data.dart';
+import '../data/notification_dummy_data.dart';
 import '../models/citizen_report.dart';
 import '../models/report_location_selection.dart';
+import '../models/user_role.dart';
 import '../theme/app_spacing.dart';
 import '../theme/app_theme.dart';
 import '../widgets/traffic_signal_illustration.dart';
 import 'camera_capture_screen.dart';
 import 'location_selection_screen.dart';
+import 'notification_center_screen.dart';
 
 class CitizenDashboardScreen extends StatefulWidget {
   const CitizenDashboardScreen({super.key});
@@ -22,28 +25,9 @@ class CitizenDashboardScreen extends StatefulWidget {
 
 class _CitizenDashboardScreenState extends State<CitizenDashboardScreen> {
   int _selectedIndex = 0;
+  int _unreadCount =
+      NotificationDummyData.unreadCountFor(UserRole.citizen);
   late final List<CitizenReport> _reports = List.of(CitizenDummyData.reports);
-  final List<_CitizenNotification> _notifications = [
-    const _CitizenNotification(
-      title: 'Repair work is underway',
-      message: 'A team is working on your Oak Street report.',
-      time: '2 hours ago',
-    ),
-    const _CitizenNotification(
-      title: 'Your report was reviewed',
-      message: 'A maintenance team has been assigned to your report.',
-      time: 'Yesterday',
-    ),
-    const _CitizenNotification(
-      title: 'Signal issue resolved',
-      message: 'The issue at Pine Street & Market Road is fixed.',
-      time: '3 days ago',
-      isRead: true,
-    ),
-  ];
-
-  int get _unreadCount =>
-      _notifications.where((notification) => !notification.isRead).length;
 
   Future<void> _startReport() async {
     final report = await showDialog<CitizenReport>(
@@ -75,11 +59,8 @@ class _CitizenDashboardScreenState extends State<CitizenDashboardScreen> {
 
   void _openNotifications() => setState(() => _selectedIndex = 3);
 
-  void _markNotificationRead(int index) {
-    setState(() {
-      _notifications[index] =
-          _notifications[index].copyWith(isRead: true);
-    });
+  void _updateUnreadCount(int count) {
+    setState(() => _unreadCount = count);
   }
 
   @override
@@ -99,9 +80,9 @@ class _CitizenDashboardScreenState extends State<CitizenDashboardScreen> {
         onTrack: () => setState(() => _selectedIndex = 2),
       ),
       _TrackReportsTab(reports: _reports),
-      _NotificationsTab(
-        notifications: _notifications,
-        onNotificationOpened: _markNotificationRead,
+      NotificationCenterScreen(
+        role: UserRole.citizen,
+        onUnreadCountChanged: _updateUnreadCount,
       ),
       const _CitizenProfileTab(),
     ];
@@ -942,44 +923,6 @@ class _ProgressStep extends StatelessWidget {
   }
 }
 
-class _NotificationsTab extends StatelessWidget {
-  const _NotificationsTab({
-    required this.notifications,
-    required this.onNotificationOpened,
-  });
-
-  final List<_CitizenNotification> notifications;
-  final ValueChanged<int> onNotificationOpened;
-
-  @override
-  Widget build(BuildContext context) {
-    return ListView(
-      padding: AppSpacing.pageInsets,
-      children: [
-        Text('Notifications', style: Theme.of(context).textTheme.headlineSmall),
-        const SizedBox(height: AppSpacing.small),
-        Text(
-          'Updates about the traffic signal reports you follow.',
-          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
-              ),
-        ),
-        const SizedBox(height: AppSpacing.large),
-        ...List.generate(
-          notifications.length,
-          (index) => Padding(
-            padding: const EdgeInsets.only(bottom: AppSpacing.medium),
-            child: _NotificationCard(
-              notification: notifications[index],
-              onTap: () => onNotificationOpened(index),
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-}
-
 class _NotificationButton extends StatelessWidget {
   const _NotificationButton({
     required this.count,
@@ -1016,46 +959,6 @@ class _NotificationButton extends StatelessWidget {
               ),
             ),
         ],
-      ),
-    );
-  }
-}
-
-class _NotificationCard extends StatelessWidget {
-  const _NotificationCard({
-    required this.notification,
-    required this.onTap,
-  });
-
-  final _CitizenNotification notification;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-
-    return Card(
-      color: notification.isRead ? colors.surface : colors.primaryContainer,
-      child: ListTile(
-        onTap: onTap,
-        leading: CircleAvatar(
-          backgroundColor: notification.isRead
-              ? colors.surfaceContainerHighest
-              : colors.primary,
-          foregroundColor: notification.isRead
-              ? colors.onSurfaceVariant
-              : colors.onPrimary,
-          child: const Icon(Icons.notifications_active_outlined),
-        ),
-        title: Text(notification.title),
-        subtitle: Padding(
-          padding: const EdgeInsets.only(top: AppSpacing.xSmall),
-          child: Text('${notification.message}\n${notification.time}'),
-        ),
-        isThreeLine: true,
-        trailing: notification.isRead
-            ? null
-            : Icon(Icons.circle, size: 10, color: colors.primary),
       ),
     );
   }
@@ -1316,29 +1219,6 @@ class _EmptyState extends StatelessWidget {
           ],
         ),
       ),
-    );
-  }
-}
-
-class _CitizenNotification {
-  const _CitizenNotification({
-    required this.title,
-    required this.message,
-    required this.time,
-    this.isRead = false,
-  });
-
-  final String title;
-  final String message;
-  final String time;
-  final bool isRead;
-
-  _CitizenNotification copyWith({bool? isRead}) {
-    return _CitizenNotification(
-      title: title,
-      message: message,
-      time: time,
-      isRead: isRead ?? this.isRead,
     );
   }
 }

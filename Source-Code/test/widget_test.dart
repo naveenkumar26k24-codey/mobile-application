@@ -3,6 +3,8 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:signalsync/app.dart';
 import 'package:signalsync/data/maintenance_dummy_data.dart';
+import 'package:signalsync/data/notification_dummy_data.dart';
+import 'package:signalsync/models/signal_notification.dart';
 import 'package:signalsync/models/user_role.dart';
 import 'package:signalsync/routes/app_routes.dart';
 import 'package:signalsync/screens/app_shell.dart';
@@ -10,6 +12,7 @@ import 'package:signalsync/screens/citizen_dashboard_screen.dart';
 import 'package:signalsync/screens/login_screen.dart';
 import 'package:signalsync/screens/maintenance_dashboard_screen.dart';
 import 'package:signalsync/screens/maintenance_repair_update_screen.dart';
+import 'package:signalsync/screens/notification_center_screen.dart';
 import 'package:signalsync/screens/registration_screen.dart';
 import 'package:signalsync/screens/traffic_authority_dashboard_screen.dart';
 import 'package:signalsync/screens/traffic_authority_reports_screen.dart';
@@ -141,6 +144,13 @@ void main() {
     expect(find.text('Monthly report volume'), findsOneWidget);
     expect(find.text('Status distribution'), findsOneWidget);
     expect(find.text('Recent reports'), findsOneWidget);
+    await tester.tap(
+      find.byKey(const ValueKey('authority-notifications-button')),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Traffic Authority updates • Dummy data'), findsOneWidget);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
     expect(find.text('SS-2412'), findsOneWidget);
     expect(find.text('Cedar Avenue & 8th Street'), findsOneWidget);
     await tester.tap(find.text('View all'));
@@ -357,6 +367,54 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Completed repairs'), findsOneWidget);
     expect(find.byKey(const ValueKey('maintenance-task-MT-4103')), findsOneWidget);
+
+    await tester.tap(
+      find.byKey(const ValueKey('maintenance-tab-notifications')),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Maintenance Team updates • Dummy data'), findsOneWidget);
+  });
+
+  test('Dummy notifications include each report state for every role', () {
+    for (final role in UserRole.values) {
+      final types = NotificationDummyData.forRole(role)
+          .map((notification) => notification.type)
+          .toSet();
+      expect(types, SignalNotificationType.values.toSet());
+    }
+  });
+
+  testWidgets('Notification center marks alerts read and confirms clear all', (tester) async {
+    tester.view.physicalSize = const Size(800, 1200);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: NotificationCenterScreen(role: UserRole.citizen),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('3 unread • 5 total'), findsOneWidget);
+    for (final type in SignalNotificationType.values) {
+      expect(find.text(type.label), findsOneWidget);
+    }
+
+    await tester.tap(
+      find.byKey(const ValueKey('notification-citizen-submitted')),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('2 unread • 5 total'), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('notifications-clear-all')));
+    await tester.pumpAndSettle();
+    expect(find.text('Clear all notifications?'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('notifications-clear-confirm')));
+    await tester.pumpAndSettle();
+    expect(find.text('You’re all caught up'), findsOneWidget);
+    expect(find.text('0 unread • 0 total'), findsNothing);
   });
 
   testWidgets('Maintenance demo sign-in opens the maintenance dashboard', (tester) async {

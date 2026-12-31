@@ -2,12 +2,14 @@ import 'package:flutter/material.dart';
 
 import '../data/authority_dummy_data.dart';
 import '../models/authority_report.dart';
+import '../models/user_role.dart';
 import '../routes/app_routes.dart';
 import '../theme/app_spacing.dart';
 import '../theme/app_theme.dart';
 import '../widgets/app_page_header.dart';
 import '../widgets/authority_report_status_chip.dart';
 import '../widgets/demo_data_badge.dart';
+import 'notification_center_screen.dart';
 
 class TrafficAuthorityDashboardScreen extends StatelessWidget {
   const TrafficAuthorityDashboardScreen({super.key});
@@ -52,7 +54,26 @@ class TrafficAuthorityDashboardScreen extends StatelessWidget {
               AppPageHeader(
                 title: 'Traffic authority',
                 subtitle: 'Signal fault operations • Riverton',
-                trailing: DemoDataBadge(color: colors.secondary),
+                trailing: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    IconButton(
+                      key: const ValueKey('authority-notifications-button'),
+                      tooltip: 'Notifications',
+                      onPressed: () {
+                        Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => const NotificationCenterScreen(
+                              role: UserRole.trafficAuthority,
+                            ),
+                          ),
+                        );
+                      },
+                      icon: const Icon(Icons.notifications_none_rounded),
+                    ),
+                    DemoDataBadge(color: colors.secondary),
+                  ],
+                ),
               ),
               const SizedBox(height: AppSpacing.xLarge),
               _AuthorityWelcomeCard(total: AuthorityDummyData.totalReports),
