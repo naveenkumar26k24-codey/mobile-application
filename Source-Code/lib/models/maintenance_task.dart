@@ -37,7 +37,9 @@ class MaintenanceTask {
     required this.dueAt,
     required this.status,
     required this.priority,
-    required this.notes,
+    required this.description,
+    required this.authorityRemarks,
+    required this.photoName,
   });
 
   final String id;
@@ -49,5 +51,7 @@ class MaintenanceTask {
   final DateTime dueAt;
   final MaintenanceTaskStatus status;
   final MaintenanceTaskPriority priority;
-  final String notes;
+  final String description;
+  final String authorityRemarks;
+  final String photoName;
 }

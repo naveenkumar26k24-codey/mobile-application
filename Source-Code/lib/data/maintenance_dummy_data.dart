@@ -12,7 +12,11 @@ abstract final class MaintenanceDummyData {
       dueAt: DateTime(2026, 12, 31, 16),
       status: MaintenanceTaskStatus.pending,
       priority: MaintenanceTaskPriority.urgent,
-      notes: 'Inspect the northbound signal head and controller sequence.',
+      description:
+          'The northbound signal remains red after cross traffic clears.',
+      authorityRemarks:
+          'Prioritize this junction during peak traffic and inspect the controller sequence.',
+      photoName: 'cedar-8th-signal.jpg',
     ),
     MaintenanceTask(
       id: 'MT-4107',
@@ -24,7 +28,11 @@ abstract final class MaintenanceDummyData {
       dueAt: DateTime(2027, 1, 1, 12),
       status: MaintenanceTaskStatus.pending,
       priority: MaintenanceTaskPriority.high,
-      notes: 'Check the pedestrian indicator and crossing-button wiring.',
+      description:
+          'The pedestrian walk indicator does not illuminate when requested.',
+      authorityRemarks:
+          'Verify the indicator and crossing-button circuit before replacing parts.',
+      photoName: 'harbor-2nd-signal.jpg',
     ),
     MaintenanceTask(
       id: 'MT-4106',
@@ -36,7 +44,10 @@ abstract final class MaintenanceDummyData {
       dueAt: DateTime(2027, 1, 2, 17),
       status: MaintenanceTaskStatus.pending,
       priority: MaintenanceTaskPriority.standard,
-      notes: 'Inspect the southbound signal lamp and replace if required.',
+      description: 'The southbound red signal lamp is not visible.',
+      authorityRemarks:
+          'Check lamp power and wiring, then replace the lamp if needed.',
+      photoName: 'park-willow-signal.jpg',
     ),
     MaintenanceTask(
       id: 'MT-4105',
@@ -48,7 +59,11 @@ abstract final class MaintenanceDummyData {
       dueAt: DateTime(2026, 12, 31, 18),
       status: MaintenanceTaskStatus.inProgress,
       priority: MaintenanceTaskPriority.high,
-      notes: 'Review the controller schedule and verify the green interval.',
+      description:
+          'The green interval appears shorter than the posted cycle.',
+      authorityRemarks:
+          'Confirm the timing plan with the authority before applying changes.',
+      photoName: 'westlake-birch-signal.jpg',
     ),
     MaintenanceTask(
       id: 'MT-4104',
@@ -60,7 +75,11 @@ abstract final class MaintenanceDummyData {
       dueAt: DateTime(2026, 12, 31, 17),
       status: MaintenanceTaskStatus.inProgress,
       priority: MaintenanceTaskPriority.urgent,
-      notes: 'Test the eastbound relay and confirm the signal cycle.',
+      description:
+          'The eastbound light has remained red through multiple cycles.',
+      authorityRemarks:
+          'Inspect the relay and record the signal cycle after the repair.',
+      photoName: 'riverside-main-signal.jpg',
     ),
     MaintenanceTask(
       id: 'MT-4103',
@@ -72,7 +91,11 @@ abstract final class MaintenanceDummyData {
       dueAt: DateTime(2026, 12, 31, 10),
       status: MaintenanceTaskStatus.completed,
       priority: MaintenanceTaskPriority.high,
-      notes: 'Controller cabinet secured and normal timing restored.',
+      description:
+          'Controller cabinet damage interrupted normal signal timing.',
+      authorityRemarks:
+          'Repair is complete; confirm the cabinet is secure during the final check.',
+      photoName: 'market-9th-signal.jpg',
     ),
     MaintenanceTask(
       id: 'MT-4102',
@@ -84,7 +107,10 @@ abstract final class MaintenanceDummyData {
       dueAt: DateTime(2026, 12, 30, 17),
       status: MaintenanceTaskStatus.completed,
       priority: MaintenanceTaskPriority.standard,
-      notes: 'Signal cycle adjusted and successfully tested.',
+      description: 'The signal cycle was adjusted and tested.',
+      authorityRemarks:
+          'Please retain the updated timing plan with the maintenance record.',
+      photoName: 'elm-4th-signal.jpg',
     ),
     MaintenanceTask(
       id: 'MT-4101',
@@ -96,7 +122,11 @@ abstract final class MaintenanceDummyData {
       dueAt: DateTime(2026, 12, 29, 16),
       status: MaintenanceTaskStatus.completed,
       priority: MaintenanceTaskPriority.high,
-      notes: 'Signal head replaced and operation confirmed at the junction.',
+      description:
+          'The signal head was replaced and operation confirmed at the junction.',
+      authorityRemarks:
+          'The authority confirmed normal operation after the field test.',
+      photoName: 'union-pine-signal.jpg',
     ),
   ];
 

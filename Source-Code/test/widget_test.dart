@@ -385,6 +385,51 @@ void main() {
     expect(find.byType(NavigationBar), findsOneWidget);
   });
 
+  testWidgets('Maintenance task details show report data and demo navigation', (tester) async {
+    tester.view.physicalSize = const Size(900, 1200);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(
+      const MaterialApp(home: MaintenanceDashboardScreen()),
+    );
+    await tester.tap(find.byKey(const ValueKey('maintenance-tab-pending')));
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.byKey(const ValueKey('maintenance-task-MT-4108')),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Maintenance task details'), findsOneWidget);
+    expect(find.text('MT-4108'), findsNWidgets(2));
+    expect(find.text('Cedar Avenue & 8th Street'), findsNWidgets(2));
+    expect(
+      find.text(
+        'The northbound signal remains red after cross traffic clears.',
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.textContaining('Prioritize this junction during peak traffic'),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const ValueKey('authority-report-photo-MT-4108')),
+      findsOneWidget,
+    );
+
+    await tester.tap(
+      find.byKey(const ValueKey('maintenance-navigation-preview')),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Navigation preview'), findsOneWidget);
+    expect(
+      find.textContaining('No maps app was opened and GPS was not accessed.'),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('Citizen dashboard provides reporting, tracking, alerts, and profile tabs', (tester) async {
     await tester.pumpWidget(
       const MaterialApp(home: CitizenDashboardScreen()),

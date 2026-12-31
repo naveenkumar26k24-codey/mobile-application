@@ -6,6 +6,7 @@ import '../theme/app_spacing.dart';
 import '../theme/app_theme.dart';
 import '../widgets/app_page_header.dart';
 import '../widgets/demo_data_badge.dart';
+import 'maintenance_task_detail_screen.dart';
 
 class MaintenanceDashboardScreen extends StatefulWidget {
   const MaintenanceDashboardScreen({super.key});
@@ -179,7 +180,10 @@ class _MaintenanceOverviewTab extends StatelessWidget {
         ...tasks.map(
           (task) => Padding(
             padding: const EdgeInsets.only(bottom: AppSpacing.medium),
-            child: _MaintenanceTaskCard(task: task),
+            child: _MaintenanceTaskCard(
+              task: task,
+              onTap: () => _openTaskDetails(context, task),
+            ),
           ),
         ),
       ],
@@ -224,7 +228,10 @@ class _MaintenanceTaskListTab extends StatelessWidget {
           ...tasks.map(
             (task) => Padding(
               padding: const EdgeInsets.only(bottom: AppSpacing.medium),
-              child: _MaintenanceTaskCard(task: task),
+              child: _MaintenanceTaskCard(
+                task: task,
+                onTap: () => _openTaskDetails(context, task),
+              ),
             ),
           ),
       ],
@@ -355,9 +362,13 @@ class _MaintenanceWelcomeCard extends StatelessWidget {
 }
 
 class _MaintenanceTaskCard extends StatelessWidget {
-  const _MaintenanceTaskCard({required this.task});
+  const _MaintenanceTaskCard({
+    required this.task,
+    required this.onTap,
+  });
 
   final MaintenanceTask task;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -365,102 +376,113 @@ class _MaintenanceTaskCard extends StatelessWidget {
 
     return Card(
       key: ValueKey('maintenance-task-${task.id}'),
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.large),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    task.id,
-                    style: Theme.of(context).textTheme.titleSmall,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.large),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      task.id,
+                      style: Theme.of(context).textTheme.titleSmall,
+                    ),
                   ),
-                ),
-                _MaintenanceStatusChip(status: task.status),
-              ],
-            ),
-            const SizedBox(height: AppSpacing.small),
-            Text(
-              task.faultType,
-              style: Theme.of(context).textTheme.titleMedium,
-            ),
-            const SizedBox(height: AppSpacing.xSmall),
-            Text(
-              '${task.junctionName} • Signal ${task.signalId}',
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  _MaintenanceStatusChip(status: task.status),
+                ],
+              ),
+              const SizedBox(height: AppSpacing.small),
+              Text(
+                task.faultType,
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+              const SizedBox(height: AppSpacing.xSmall),
+              Text(
+                '${task.junctionName} • Signal ${task.signalId}',
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: colors.onSurfaceVariant,
+                    ),
+              ),
+              const SizedBox(height: AppSpacing.small),
+              Row(
+                children: [
+                  Icon(
+                    Icons.location_on_outlined,
+                    size: 16,
                     color: colors.onSurfaceVariant,
                   ),
-            ),
-            const SizedBox(height: AppSpacing.small),
-            Row(
-              children: [
-                Icon(
-                  Icons.location_on_outlined,
-                  size: 16,
-                  color: colors.onSurfaceVariant,
-                ),
-                const SizedBox(width: AppSpacing.xSmall),
-                Expanded(
-                  child: Text(
-                    task.location,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  const SizedBox(width: AppSpacing.xSmall),
+                  Expanded(
+                    child: Text(
+                      task.location,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                            color: colors.onSurfaceVariant,
+                          ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: AppSpacing.medium),
+              Text(
+                task.description,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: colors.onSurfaceVariant,
+                    ),
+              ),
+              const SizedBox(height: AppSpacing.medium),
+              Row(
+                children: [
+                  _PriorityBadge(priority: task.priority),
+                  const Spacer(),
+                ],
+              ),
+              const SizedBox(height: AppSpacing.small),
+              Row(
+                children: [
+                  Icon(
+                    Icons.event_outlined,
+                    size: 15,
+                    color: colors.onSurfaceVariant,
+                  ),
+                  const SizedBox(width: AppSpacing.xSmall),
+                  Text(
+                    'Reported ${MaterialLocalizations.of(context).formatMediumDate(task.reportedAt)}',
+                    style: Theme.of(context).textTheme.labelSmall?.copyWith(
                           color: colors.onSurfaceVariant,
                         ),
                   ),
-                ),
-              ],
-            ),
-            const SizedBox(height: AppSpacing.medium),
-            Text(
-              task.notes,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: colors.onSurfaceVariant,
+                  const Spacer(),
+                  Text(
+                    'Due ${MaterialLocalizations.of(context).formatMediumDate(task.dueAt)}',
+                    style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                          color: colors.onSurfaceVariant,
+                        ),
                   ),
-            ),
-            const SizedBox(height: AppSpacing.medium),
-            Row(
-              children: [
-                _PriorityBadge(priority: task.priority),
-                const Spacer(),
-              ],
-            ),
-            const SizedBox(height: AppSpacing.small),
-            Row(
-              children: [
-                Icon(
-                  Icons.event_outlined,
-                  size: 15,
-                  color: colors.onSurfaceVariant,
-                ),
-                const SizedBox(width: AppSpacing.xSmall),
-                Text(
-                  'Reported ${MaterialLocalizations.of(context).formatMediumDate(task.reportedAt)}',
-                  style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                        color: colors.onSurfaceVariant,
-                      ),
-                ),
-                const Spacer(),
-                Text(
-                  'Due ${MaterialLocalizations.of(context).formatMediumDate(task.dueAt)}',
-                  style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                        color: colors.onSurfaceVariant,
-                      ),
-                ),
-              ],
-            ),
-          ],
+                ],
+              ),
+            ],
+          ),
         ),
       ),
     );
   }
+}
+
+void _openTaskDetails(BuildContext context, MaintenanceTask task) {
+  Navigator.of(context).push(
+    MaterialPageRoute<void>(
+      builder: (_) => MaintenanceTaskDetailScreen(task: task),
+    ),
+  );
 }
 
 class _MaintenanceStatusChip extends StatelessWidget {
